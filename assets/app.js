@@ -53,6 +53,7 @@
       DATA = await res.json();
       hydrateHeaderAndKpis();
       populateFilters();
+      renderSignalPillStrip();
       bindEvents();
       renderCharts();
       applyStoreFilters();
@@ -70,7 +71,7 @@
   }
 
   function hydrateHeaderAndKpis() {
-    const { meta, kpis } = DATA;
+    const { meta, kpis, rating_buckets } = DATA;
     $('sub-store-count').textContent = fmtNum(meta.total_active_stores);
     $('sub-city-count').textContent = fmtNum(meta.cities_count);
     $('pull-date').textContent = meta.snapshot_date;
@@ -78,31 +79,48 @@
     $('meta-reviews').textContent = `${fmtNum(meta.total_90d_reviews)} (${meta.apify_scraped_stores} stores)`;
 
     $('count-stores').textContent = fmtNum(meta.total_active_stores);
-    $('count-falling').textContent = fmtNum(DATA.falling_fastest.length);
+    $('count-evidence').textContent = fmtNum(kpis.r90_substantive_complaints);
     $('count-cities').textContent = fmtNum(meta.cities_count);
-    $('count-evidence').textContent = fmtNum(DATA.evidence_feed.length);
+    $('count-falling').textContent = fmtNum(DATA.falling_fastest.length);
+
+    const compressed = (rating_buckets || [])
+      .filter((b) => ['5.0★', '4.9★', '4.8★'].includes(b.label))
+      .reduce((a, b) => a + b.count, 0);
+    const compressedPct = meta.rated_stores ? ((compressed / meta.rated_stores) * 100).toFixed(1) : '79.2';
+
+    $('thesis-copy').innerHTML = `
+      Across <strong>${fmtNum(meta.total_90d_reviews)} newest 90-day Google reviews</strong>,
+      <strong>${kpis.five_star_low_effort_share}% of 5★ reviews are blank (${fmtNum(kpis.five_star_blank_count)}) or ≤5 words (${fmtNum(kpis.five_star_short_count)})</strong>
+      — compressing <strong>${compressedPct}% of all ${meta.rated_stores} rated stores into 4.8★–5.0★</strong>.
+      That leaves just <strong>${kpis.r90_substantive_complaints} written 1–3★ complaints (${kpis.r90_substantive_share_of_all}% of reviews)</strong>
+      carrying practically all actionable diagnostic signal across the network.
+    `;
+
+    $('banner-reply-rate').textContent = `${kpis.owner_reply_rate_low13_pct}%`;
+    $('banner-reply-desc').innerHTML = `
+      Owner reply rate on <strong>all ${kpis.owner_reply_low13_count}/${kpis.r90_low13_count} 1–3★ reviews</strong>
+      (${kpis.owner_reply_low12_count}/${kpis.r90_low12_count} on 1–2★) and <strong>${kpis.owner_reply_rate_five_pct}% on 5★</strong>.
+      The team already executes the hard response habit — the gap is a saturated rating instrument, not service effort.
+    `;
+
+    $('kpi-five-effort').textContent = `${kpis.five_star_low_effort_share}%`;
+    $('kpi-five-effort-sub').textContent = `${fmtNum(kpis.five_star_blank_count)} blank + ${fmtNum(kpis.five_star_short_count)} ≤5-word (${kpis.five_star_low_effort_share_of_all}% of all ${fmtNum(meta.total_90d_reviews)} reviews)`;
 
     $('kpi-lifetime-median').textContent = `${kpis.lifetime_median_rating.toFixed(1)}★`;
-    $('kpi-lifetime-sub').textContent = `Mean ${kpis.lifetime_mean_rating.toFixed(2)}★ · ${fmtNum(meta.total_lifetime_reviews)} lifetime Google reviews`;
+    $('kpi-lifetime-sub').textContent = `${compressed}/${meta.rated_stores} stores (${compressedPct}%) sit in 4.8★–5.0★ · ${fmtNum(meta.total_lifetime_reviews)} lifetime rev`;
+
+    $('kpi-reply-rate').textContent = `${kpis.owner_reply_rate_low12_pct}%`;
+    $('kpi-reply-sub').textContent = `${kpis.owner_reply_low12_count}/${kpis.r90_low12_count} on 1–2★ · ${kpis.owner_reply_low13_count}/${kpis.r90_low13_count} on 1–3★ · ${kpis.owner_reply_rate_five_pct}% on 5★`;
+
+    $('kpi-signal-base').textContent = `${kpis.r90_substantive_complaints} written`;
+    $('kpi-signal-sub').textContent = `${kpis.r90_substantive_share_of_all}% of ${fmtNum(meta.total_90d_reviews)} reviews (${kpis.r90_tagged_complaints} tagged · ${kpis.r90_low12_count} total 1–2★)`;
 
     $('kpi-below-median').textContent = `${kpis.stores_below_median} / ${meta.rated_stores} (${kpis.stores_below_median_pct}%)`;
     const blr = DATA.cities.find((c) => c.city === 'Bengaluru');
     const del = DATA.cities.find((c) => c.city === 'New Delhi');
     if (blr && del) {
-      $('kpi-below-median-sub').textContent = `Bengaluru ${blr.lifetime_median.toFixed(1)}★ (${blr.below_national_median_count}/${blr.store_count} <4.9★) · Delhi ${del.lifetime_median.toFixed(1)}★ (${del.below_national_median_count}/${del.store_count})`;
+      $('kpi-below-median-sub').textContent = `Bengaluru ${blr.lifetime_median.toFixed(1)}★ (${blr.below_national_median_count}/${blr.store_count}) · New Delhi ${del.lifetime_median.toFixed(1)}★ (${del.below_national_median_count}/${del.store_count})`;
     }
-
-    $('kpi-low12').textContent = `${kpis.r90_low12_count} (${kpis.r90_low12_share}%)`;
-    $('kpi-low12-sub').textContent = `Across ${kpis.stores_with_low12_90d} stores · ${kpis.r90_low13_count} total 1–3★ (${kpis.r90_substantive_complaints} written complaints)`;
-
-    $('kpi-dropping').textContent = `${kpis.stores_dropping_90d} stores`;
-    $('kpi-dropping-sub').textContent = `${kpis.stores_dropping_90d_min5} with 5+ 90d reviews below lifetime · ${kpis.owner_reply_rate_low12_pct}% replied`;
-
-    $('kpi-five-effort').textContent = `${kpis.five_star_low_effort_share}%`;
-    $('kpi-five-effort-sub').textContent = `${fmtNum(kpis.five_star_blank_count)} blank + ${fmtNum(kpis.five_star_short_count)} ≤5-word out of ${fmtNum(kpis.five_star_count)} 5★`;
-
-    $('theme-coverage-sub').textContent = `${kpis.r90_tagged_complaints} of ${kpis.r90_substantive_complaints} substantive written 1–3★ complaints tagged (${kpis.r90_theme_coverage_pct}% coverage; multi-label allowed) · Click any bar to view quotes`;
-    $('llm-badge').textContent = meta.llm_used ? `Rules + ${meta.llm_model}` : 'Deterministic Rules';
 
     $('footer-snapshot').textContent = `Snapshot ${meta.snapshot_date} · Window ${meta.cutoff_date} → ${meta.snapshot_date}`;
   }
@@ -130,10 +148,37 @@
       for (const t of DATA.themes) {
         const opt = document.createElement('option');
         opt.value = t.id;
-        opt.textContent = `${t.label} (${t.count})`;
+        opt.textContent = `${t.label} (n=${t.count})`;
         sel.appendChild(opt);
       }
     }
+  }
+
+  function renderSignalPillStrip() {
+    const strip = $('signal-pill-strip');
+    const activeTheme = $('ev-theme').value;
+    const allPill = `
+      <button type="button" class="signal-filter-pill ${!activeTheme ? 'active' : ''}" data-pill-theme="">
+        All Written Complaints <span class="pill-n">n=${DATA.kpis.r90_substantive_complaints}</span>
+      </button>`;
+    const themePills = DATA.themes
+      .map(
+        (t) => `
+        <button type="button" class="signal-filter-pill ${activeTheme === t.id ? 'active' : ''}" data-pill-theme="${esc(t.id)}">
+          ${esc(t.short_label)} <span class="pill-n">n=${t.count}</span>
+        </button>`
+      )
+      .join('');
+    strip.innerHTML = allPill + themePills;
+
+    strip.querySelectorAll('[data-pill-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $('ev-kind').value = 'substantive';
+        $('ev-theme').value = btn.dataset.pillTheme;
+        renderSignalPillStrip();
+        renderEvidence();
+      });
+    });
   }
 
   function switchTab(tabId) {
@@ -154,7 +199,6 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Store table filters
     for (const id of ['filter-search', 'filter-state', 'filter-city', 'filter-theme', 'filter-band']) {
       $(id).addEventListener(id === 'filter-search' ? 'input' : 'change', () => {
         currentPage = 1;
@@ -206,21 +250,20 @@
       });
     });
 
-    // Falling filters
     for (const id of ['falling-scope', 'falling-theme-filter', 'falling-search']) {
       $(id).addEventListener(id === 'falling-search' ? 'input' : 'change', renderFalling);
     }
 
-    // City filters
     $('city-min2').addEventListener('change', renderCities);
     $('city-search').addEventListener('input', renderCities);
 
-    // Evidence filters
     for (const id of ['ev-kind', 'ev-theme', 'ev-star', 'ev-search']) {
-      $(id).addEventListener(id === 'ev-search' ? 'input' : 'change', renderEvidence);
+      $(id).addEventListener(id === 'ev-search' ? 'input' : 'change', () => {
+        if (id === 'ev-theme') renderSignalPillStrip();
+        renderEvidence();
+      });
     }
 
-    // Modal close
     $('modal-close').addEventListener('click', closeModal);
     $('store-modal').addEventListener('click', (e) => {
       if (e.target === $('store-modal')) closeModal();
@@ -231,17 +274,23 @@
   }
 
   function renderCharts() {
-    // 1. Themes Horizontal Bar Chart
-    const themes = DATA.themes;
-    charts.themes = new Chart($('chart-themes'), {
+    // 1. Signal vs. Noise Anatomy Chart (n = 1,553)
+    const anatomy = DATA.signal_anatomy || [];
+    const colorByBucket = {
+      noise: '#f59e0b',
+      praise: '#00a7aa',
+      neutral: '#94a3b8',
+      signal: '#dc2626',
+    };
+    charts.anatomy = new Chart($('chart-anatomy'), {
       type: 'bar',
       data: {
-        labels: themes.map((t) => t.short_label),
+        labels: anatomy.map((a) => `${a.label} (n=${a.count})`),
         datasets: [
           {
-            label: 'Tagged 90d Complaints',
-            data: themes.map((t) => t.count),
-            backgroundColor: ['#dc2626', '#ea580c', '#d97706', '#0284c7', '#7c3aed', '#00a7aa'],
+            label: '90-Day Reviews',
+            data: anatomy.map((a) => a.count),
+            backgroundColor: anatomy.map((a) => colorByBucket[a.bucket] || '#94a3b8'),
             borderRadius: 6,
             barThickness: 22,
           },
@@ -253,21 +302,22 @@
         maintainAspectRatio: false,
         onClick: (_evt, elements) => {
           if (!elements.length) return;
-          const theme = themes[elements[0].index];
-          $('ev-kind').value = 'substantive';
-          $('ev-theme').value = theme.id;
-          $('ev-star').value = '';
-          $('ev-search').value = '';
-          renderEvidence();
-          switchTab('evidence');
+          const row = anatomy[elements[0].index];
+          if (row && (row.id === 'low13_written_complaint' || row.id === 'low13_blank_neutral')) {
+            $('ev-kind').value = row.id === 'low13_written_complaint' ? 'substantive' : 'all';
+            $('ev-theme').value = '';
+            renderSignalPillStrip();
+            renderEvidence();
+            switchTab('evidence');
+          }
         },
         plugins: {
           legend: { display: false },
           tooltip: {
             callbacks: {
               label: (ctx) => {
-                const t = themes[ctx.dataIndex];
-                return `${t.count} complaints (${t.share_of_written_complaints}% of written 1–3★) across ${t.affected_stores} stores`;
+                const a = anatomy[ctx.dataIndex];
+                return `n = ${fmtNum(a.count)} reviews (${a.share_of_all}% of all ${fmtNum(DATA.meta.total_90d_reviews)} 90-day reviews)`;
               },
             },
           },
@@ -275,59 +325,43 @@
         scales: {
           x: {
             beginAtZero: true,
-            ticks: { stepSize: 2, color: '#607780' },
+            ticks: { color: '#607780' },
             grid: { color: '#eef3f5' },
           },
           y: {
-            ticks: { color: '#0d2129', font: { weight: '600', size: 12 } },
+            ticks: { color: '#0d2129', font: { weight: '600', size: 11.5 } },
             grid: { display: false },
           },
         },
       },
     });
 
-    // 2. Weekly 1-2★ Share + Volume Chart
-    const weeks = DATA.weekly_trend;
-    charts.weekly = new Chart($('chart-weekly'), {
+    // 2. Rating Compression Across All 226 Rated Stores
+    const buckets = DATA.rating_buckets || [];
+    charts.compression = new Chart($('chart-compression'), {
       type: 'bar',
       data: {
-        labels: weeks.map((w) => w.week.slice(5)),
+        labels: buckets.map((b) => `${b.label} (n=${b.count})`),
         datasets: [
           {
-            type: 'line',
-            label: '1–2★ Share (%)',
-            data: weeks.map((w) => w.low12_share),
-            borderColor: '#dc2626',
-            backgroundColor: 'rgba(220, 38, 38, 0.12)',
-            borderWidth: 2.5,
-            pointRadius: 3.5,
-            pointBackgroundColor: '#dc2626',
-            tension: 0.25,
-            yAxisID: 'y',
-          },
-          {
-            type: 'bar',
-            label: 'Total 90d Reviews',
-            data: weeks.map((w) => w.total),
-            backgroundColor: 'rgba(0, 167, 170, 0.25)',
-            borderColor: 'rgba(0, 167, 170, 0.55)',
-            borderWidth: 1,
-            borderRadius: 4,
-            yAxisID: 'y1',
+            label: 'Stores',
+            data: buckets.map((b) => b.count),
+            backgroundColor: ['#059669', '#00a7aa', '#0ea5e9', '#f59e0b', '#dc2626'],
+            borderRadius: 6,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11.5 } } },
+          legend: { display: false },
           tooltip: {
             callbacks: {
-              afterBody: (items) => {
-                const w = weeks[items[0].dataIndex];
-                return `1–2★ hits: ${w.low12} / ${w.total} · Weekly mean: ${w.mean_rating}★`;
+              label: (ctx) => {
+                const b = buckets[ctx.dataIndex];
+                const pct = ((b.count / DATA.meta.rated_stores) * 100).toFixed(1);
+                return `${b.count} stores (${pct}% of ${DATA.meta.rated_stores} rated HealthKart stores)`;
               },
             },
           },
@@ -335,20 +369,12 @@
         scales: {
           y: {
             beginAtZero: true,
-            position: 'left',
-            title: { display: true, text: '1–2★ Share (%)', color: '#dc2626', font: { size: 11 } },
-            ticks: { callback: (v) => `${v}%`, color: '#607780' },
+            title: { display: true, text: 'Number of Stores', color: '#607780', font: { size: 11 } },
+            ticks: { color: '#607780' },
             grid: { color: '#eef3f5' },
           },
-          y1: {
-            beginAtZero: true,
-            position: 'right',
-            title: { display: true, text: 'Weekly Reviews', color: '#007d80', font: { size: 11 } },
-            ticks: { color: '#607780' },
-            grid: { display: false },
-          },
           x: {
-            ticks: { color: '#607780', font: { size: 11 } },
+            ticks: { color: '#0d2129', font: { weight: '600', size: 11.5 } },
             grid: { display: false },
           },
         },
@@ -360,7 +386,7 @@
     charts.cities = new Chart($('chart-cities'), {
       type: 'bar',
       data: {
-        labels: top15.map((c) => `${c.city} (${c.store_count})`),
+        labels: top15.map((c) => `${c.city} (n=${c.store_count})`),
         datasets: [
           {
             label: '% of Stores Below 4.9★ Median',
@@ -407,7 +433,7 @@
     charts.stars = new Chart($('chart-stars'), {
       type: 'bar',
       data: {
-        labels: dist.map((d) => `${d.stars}★`),
+        labels: dist.map((d) => `${d.stars}★ (n=${d.count})`),
         datasets: [
           {
             label: '90-Day Reviews',
@@ -433,16 +459,16 @@
     const k = DATA.kpis;
     $('anatomy-callout').innerHTML = `
       <div class="anatomy-stat">
-        <strong class="mono">${k.five_star_share}%</strong>
-        5★ share (${fmtNum(k.five_star_count)} / ${fmtNum(DATA.meta.total_90d_reviews)})
+        <strong class="mono text-strong">${k.owner_reply_rate_low13_pct}%</strong>
+        Owner reply rate on 1–3★ (${k.owner_reply_low13_count}/${k.r90_low13_count} replied — CX strength)
       </div>
       <div class="anatomy-stat">
-        <strong class="mono">${k.five_star_low_effort_share}%</strong>
+        <strong class="mono text-warn">${k.five_star_low_effort_share}%</strong>
         5★ are blank (${k.five_star_blank_count}) or ≤5 words (${k.five_star_short_count})
       </div>
       <div class="anatomy-stat">
-        <strong class="mono">${k.owner_reply_rate_low12_pct}%</strong>
-        Owner reply rate on 1–2★ (templated replies, friction persists)
+        <strong class="mono">${k.owner_reply_rate_five_pct}%</strong>
+        Owner reply rate even on 5★ reviews
       </div>
     `;
   }
@@ -567,7 +593,7 @@
 
     const grid = $('falling-grid');
     if (!list.length) {
-      grid.innerHTML = `<div class="empty-state">No stores match the selected 90-day drag filter.</div>`;
+      grid.innerHTML = `<div class="empty-state">No stores match the selected watchlist filter.</div>`;
       return;
     }
 
@@ -592,11 +618,11 @@
         <div class="falling-metrics mono">
           <span>Lifetime: <strong>${fmtRating(s.rating)}</strong></span>
           <span>→ 90d: <strong>${fmtRating(s.r90_mean)}</strong> (${fmtDelta(s.delta_90d)})</span>
-          <span>1–2★: <strong class="delta-neg">${s.r90_low12_count}/${s.r90_count}</strong> (${s.low_star_share}%)</span>
+          <span>1–2★: <strong class="delta-neg">n=${s.r90_low12_count}</strong> / ${s.r90_count} rev</span>
         </div>
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:11.5px;color:var(--text-subtle);font-weight:600;">Primary Driver:</span>
+          <span style="font-size:11.5px;color:var(--text-subtle);font-weight:600;">Signal Tag:</span>
           <span class="theme-pill">${esc(s.top_theme)}</span>
         </div>
 
@@ -609,7 +635,10 @@
                 <div class="quote-box quote-box-low">
                   <div class="quote-meta">
                     <span class="mono" style="color:var(--critical);font-weight:700;">${starsText(qt.rating)} (${qt.rating}★) · ${esc(qt.date || '')}</span>
-                    <span>${qt.themes.map((t) => `<span class="theme-pill">${esc(t)}</span>`).join(' ')}</span>
+                    <span>
+                      ${qt.themes.map((t) => `<span class="theme-pill">${esc(t)}</span>`).join(' ')}
+                      ${qt.has_owner_reply ? `<span class="chip chip-strong" style="font-size:10px;padding:1px 6px;">Owner replied</span>` : ''}
+                    </span>
                   </div>
                   <p class="quote-text">“${esc(qt.text)}”</p>
                 </div>`
@@ -731,7 +760,7 @@
               ? r.themes.map((t) => `<span class="theme-pill">${esc(t)}</span>`).join('')
               : `<span class="theme-pill theme-pill-muted">${r.is_substantive_complaint ? 'Unclassified / Non-ops' : r.has_text ? 'Positive / Neutral Text' : 'No Text'}</span>`
           }
-          ${r.has_owner_reply ? `<span class="chip" style="font-size:10.5px;">Owner replied</span>` : ''}
+          ${r.has_owner_reply ? `<span class="chip chip-strong" style="font-size:10.5px;">Owner replied ✓</span>` : ''}
         </div>
       </article>`
       )
@@ -743,13 +772,14 @@
     $('method-sampled-list').innerHTML = `
       <li><strong>Active India Store Catalog:</strong> <strong>${fmtNum(meta.total_active_stores)}</strong> operational stores across <strong>${meta.cities_count} cities</strong> and <strong>${meta.states_count} states</strong> (${fmtNum(meta.rated_stores)} rated, ${fmtNum(meta.total_lifetime_reviews)} total Google reviews).</li>
       <li><strong>National Lifetime Median / Mean:</strong> <strong>${kpis.lifetime_median_rating.toFixed(1)}★</strong> median / <strong>${kpis.lifetime_mean_rating.toFixed(2)}★</strong> mean; <strong>${kpis.stores_below_median}</strong> stores (${kpis.stores_below_median_pct}%) sit below 4.9★.</li>
-      <li><strong>Last-90-Days Apify Reviews:</strong> <strong>${fmtNum(meta.total_90d_reviews)}</strong> chronological newest-first reviews (<code>${meta.cutoff_date}</code> → <code>${meta.snapshot_date}</code>) across <strong>${meta.apify_scraped_stores}/${meta.total_active_stores}</strong> stores — including <strong>100% (${meta.below_median_stores_scraped}/${meta.below_median_stores_total})</strong> of all stores below 4.9★.</li>
+      <li><strong>5★ Noise Floor (90d):</strong> <strong>${kpis.five_star_low_effort_share}%</strong> (${fmtNum(kpis.five_star_blank_count)} blank + ${fmtNum(kpis.five_star_short_count)} ≤5 words out of ${fmtNum(kpis.five_star_count)} 5★ reviews).</li>
+      <li><strong>Owner Reply Strength:</strong> <strong>${kpis.owner_reply_rate_low12_pct}%</strong> on 1–2★ (${kpis.owner_reply_low12_count}/${kpis.r90_low12_count}), <strong>${kpis.owner_reply_rate_low13_pct}%</strong> on 1–3★ (${kpis.owner_reply_low13_count}/${kpis.r90_low13_count}), <strong>${kpis.owner_reply_rate_five_pct}%</strong> on 5★.</li>
       <li><strong>Complaint Corpus Reconciliation:</strong> <strong>${kpis.r90_low13_count}</strong> total 1–3★ reviews = <strong>${kpis.r90_substantive_complaints}</strong> substantive written complaints (<strong>${kpis.r90_tagged_complaints}</strong> tagged = <strong>${kpis.r90_theme_coverage_pct}%</strong>) + <strong>${kpis.r90_written_low13_count - kpis.r90_substantive_complaints}</strong> positive/neutral short texts + <strong>${kpis.r90_low13_count - kpis.r90_written_low13_count}</strong> blank rating-only reviews.</li>
     `;
 
     $('method-themes-list').innerHTML = DATA.themes
       .map(
-        (t) => `<li><strong>${esc(t.label)} (${t.count} reviews · ${t.share_of_written_complaints}%):</strong> ${esc(t.description)}</li>`
+        (t) => `<li><strong>${esc(t.label)} (n=${t.count} of 25 written complaints):</strong> ${esc(t.description)}</li>`
       )
       .join('');
   }
@@ -766,7 +796,10 @@
           <div class="quote-box quote-box-low">
             <div class="quote-meta">
               <span class="mono" style="color:var(--critical);font-weight:700;">${starsText(q.rating)} (${q.rating}★) · ${esc(q.date || '')}</span>
-              <span>${q.themes.map((t) => `<span class="theme-pill">${esc(t)}</span>`).join(' ')}</span>
+              <span>
+                ${q.themes.map((t) => `<span class="theme-pill">${esc(t)}</span>`).join(' ')}
+                ${q.has_owner_reply ? `<span class="chip chip-strong" style="font-size:10px;padding:1px 6px;">Owner replied ✓</span>` : ''}
+              </span>
             </div>
             <p class="quote-text">“${esc(q.text)}”</p>
           </div>`
@@ -785,7 +818,7 @@
       'Store Code', 'Store Name', 'City', 'State', 'Health Score', 'Band',
       'Lifetime Rating', 'Lifetime Reviews', 'Apify 90d Scraped',
       '90d Mean Rating', '90d Delta', '90d Reviews', '90d 1-2 Star Count',
-      '90d 1-2 Star Share %', 'Top 90d Theme', 'Google Maps URL',
+      '90d 1-2 Star Share %', '90d Signal Tag', 'Google Maps URL',
     ];
     const rows = filteredStores.map((s) => [
       s.code, s.name, s.city, s.state, s.health_score, s.band,
@@ -799,7 +832,7 @@
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `healthkart-store-health-${DATA.meta.snapshot_date}.csv`;
+    a.download = `healthkart-store-rating-audit-${DATA.meta.snapshot_date}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "snapshot_date": "2026-12-18",
-    "pulled_at": "2026-12-18T06:04:40.679Z",
+    "pulled_at": "2026-12-18T07:44:38.700Z",
     "cutoff_date": "2026-09-19",
     "window_days": 90,
     "sources": [
@@ -47,8 +47,15 @@
     "five_star_low_effort_share": 66.14,
     "five_star_blank_count": 394,
     "five_star_short_count": 575,
+    "five_star_substantive_count": 496,
+    "five_star_low_effort_share_of_all": 62.4,
+    "r90_substantive_share_of_all": 1.61,
     "five_star_staff_mention_count": 277,
+    "owner_reply_low12_count": 36,
     "owner_reply_rate_low12_pct": 100,
+    "owner_reply_low13_count": 45,
+    "owner_reply_rate_low13_pct": 100,
+    "owner_reply_rate_five_pct": 95.36,
     "star_distribution_90d": [
       {
         "stars": 1,
@@ -72,6 +79,72 @@
       }
     ]
   },
+  "signal_anatomy": [
+    {
+      "id": "five_short",
+      "label": "5★ Short praise (≤5 words)",
+      "count": 575,
+      "share_of_all": 37.03,
+      "bucket": "noise"
+    },
+    {
+      "id": "five_substantive",
+      "label": "5★ Written praise (>5 words)",
+      "count": 496,
+      "share_of_all": 31.94,
+      "bucket": "praise"
+    },
+    {
+      "id": "five_blank",
+      "label": "5★ Completely blank (0 words)",
+      "count": 394,
+      "share_of_all": 25.37,
+      "bucket": "noise"
+    },
+    {
+      "id": "four_star",
+      "label": "4★ Reviews",
+      "count": 43,
+      "share_of_all": 2.77,
+      "bucket": "neutral"
+    },
+    {
+      "id": "low13_written_complaint",
+      "label": "1–3★ Written complaints (diagnostic signal)",
+      "count": 25,
+      "share_of_all": 1.61,
+      "bucket": "signal"
+    },
+    {
+      "id": "low13_blank_neutral",
+      "label": "1–3★ Blank or neutral text",
+      "count": 20,
+      "share_of_all": 1.29,
+      "bucket": "neutral"
+    }
+  ],
+  "rating_buckets": [
+    {
+      "label": "5.0★",
+      "count": 35
+    },
+    {
+      "label": "4.9★",
+      "count": 98
+    },
+    {
+      "label": "4.8★",
+      "count": 46
+    },
+    {
+      "label": "4.6–4.7★",
+      "count": 26
+    },
+    {
+      "label": "≤4.5★",
+      "count": 21
+    }
+  ],
   "weekly_trend": [
     {
       "week": "2026-09-14",

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthKart Store Health Radar — Pan-India 90-Day Census</title>
-  <meta name="description" content="Independent static analytics dashboard tracking live Google Maps ratings across all 227 active HealthKart India stores and chronological last-90-days customer reviews." />
+  <title>HealthKart Store Rating Audit — Why 4.9★ Cannot See Your Problems</title>
+  <meta name="description" content="Independent public-data review signal audit across all 227 active HealthKart India stores and 1,553 newest 90-day Google reviews." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -19,12 +19,12 @@
         <div class="brand-mark" aria-hidden="true">HK</div>
         <div>
           <div class="brand-title-row">
-            <h1>HealthKart Store Health Radar</h1>
-            <span class="badge badge-live">Pan-India Store Census · 90-Day Apify Reviews</span>
+            <h1>HealthKart Store Rating Audit</h1>
+            <span class="badge badge-live">Review Signal vs. Noise · Pan-India Census</span>
           </div>
           <p class="brand-subtitle">
             All <span id="sub-store-count">227</span> active HealthKart stores across <span id="sub-city-count">101</span> cities · Built by <strong>Lakshay Papneja</strong> ·
-            <a class="header-link" href="mailto:thefinancialnerds@gmail.com">thefinancialnerds@gmail.com</a> ·
+            <a class="header-link" href="mailto:lakshaypapneja6@gmail.com">lakshaypapneja6@gmail.com</a> ·
             <a class="header-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
           </p>
         </div>
@@ -48,16 +48,16 @@
     <nav class="nav-strip" aria-label="Dashboard sections">
       <div class="container nav-inner">
         <button class="nav-tab active" data-tab="stores" type="button">
-          National Overview <span class="tab-count" id="count-stores">227</span>
-        </button>
-        <button class="nav-tab" data-tab="falling" type="button">
-          90-Day Drag &amp; Falling <span class="tab-count tab-count-danger" id="count-falling">—</span>
-        </button>
-        <button class="nav-tab" data-tab="cities" type="button">
-          City View <span class="tab-count" id="count-cities">101</span>
+          Rating Signal Audit <span class="tab-count" id="count-stores">227</span>
         </button>
         <button class="nav-tab" data-tab="evidence" type="button">
-          90d 1–3★ Evidence <span class="tab-count tab-count-warn" id="count-evidence">—</span>
+          25 Diagnostic Complaints <span class="tab-count tab-count-warn" id="count-evidence">25</span>
+        </button>
+        <button class="nav-tab" data-tab="cities" type="button">
+          Metro vs. Tier-2 <span class="tab-count" id="count-cities">101</span>
+        </button>
+        <button class="nav-tab" data-tab="falling" type="button">
+          90d Store Watchlist <span class="tab-count tab-count-danger" id="count-falling">—</span>
         </button>
         <button class="nav-tab nav-tab-right" data-tab="methodology" type="button">
           Methodology &amp; Privacy
@@ -67,84 +67,101 @@
   </header>
 
   <main class="container main-content">
-    <div class="sample-notice" role="note" id="census-banner">
-      <strong>Independent Public-Data Audit:</strong> Zero synthetic data. Lifetime store ratings cover 100% of HealthKart’s 227 active India stores (via <code>stores.healthkart.com</code> + live Google Places API). Last-90-days chronological reviews (<code>2026-09-19</code> to <code>2026-12-18</code>) were pulled newest-first via Apify across <strong>151/227 stores</strong> — covering <strong>100% (93/93)</strong> of every store rated below the 4.9★ median. Zero reviewer PII is stored.
+    <div class="thesis-banner" role="region" aria-label="Core measurement finding">
+      <div class="thesis-main">
+        <span class="thesis-eyebrow">Core Measurement Finding · Marketing &amp; Growth</span>
+        <h2>Your 4.9★ store rating cannot see your problems.</h2>
+        <p id="thesis-copy">
+          Across <strong>1,553 newest 90-day Google reviews</strong>, <strong>66.1% of 5★ reviews are blank (394) or ≤5 words (575)</strong> — compressing <strong>79.2% of all 226 rated stores into 4.8★–5.0★</strong>. That leaves just <strong>25 written 1–3★ complaints (1.6% of reviews)</strong> carrying almost all actionable diagnostic signal across the entire retail network.
+        </p>
+      </div>
+      <div class="thesis-strength">
+        <span class="strength-pill">Verified CX Strength</span>
+        <div class="strength-metric mono" id="banner-reply-rate">100%</div>
+        <p class="strength-desc" id="banner-reply-desc">
+          Owner reply rate on <strong>all 45 1–3★ reviews</strong> (36/36 on 1–2★) and <strong>95.4% on 5★</strong>. The team already has rare response discipline — the gap is a saturated rating instrument, not effort.
+        </p>
+      </div>
     </div>
 
     <!-- KPI Strip -->
-    <section class="kpi-grid" aria-label="HealthKart Pan-India store health KPIs">
+    <section class="kpi-grid" aria-label="HealthKart measurement audit KPIs">
       <article class="kpi-card kpi-card-hero">
         <div class="kpi-header">
-          <span class="kpi-label">National Median Rating</span>
-          <span class="kpi-tag">All 226 Rated</span>
+          <span class="kpi-label">Low-Effort 5★ Noise (90d)</span>
+          <span class="kpi-tag">n = 1,465 5★</span>
+        </div>
+        <div class="kpi-value mono text-warn" id="kpi-five-effort">—</div>
+        <div class="kpi-sub" id="kpi-five-effort-sub">394 completely blank + 575 ≤5 words (62.4% of all 90d reviews)</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">National Lifetime Median</span>
+          <span class="kpi-tag">n = 226 Rated</span>
         </div>
         <div class="kpi-value mono" id="kpi-lifetime-median">—</div>
-        <div class="kpi-sub" id="kpi-lifetime-sub">Mean — · — lifetime Google reviews</div>
+        <div class="kpi-sub" id="kpi-lifetime-sub">79.2% of stores sit in 4.8★–5.0★ · 46,274 lifetime reviews</div>
       </article>
+
+      <article class="kpi-card kpi-card-strength">
+        <div class="kpi-header">
+          <span class="kpi-label">Owner Reply Rate (1–3★)</span>
+          <span class="kpi-tag kpi-tag-strong">Strength</span>
+        </div>
+        <div class="kpi-value mono text-strong" id="kpi-reply-rate">—</div>
+        <div class="kpi-sub" id="kpi-reply-sub">36/36 on 1–2★ · 45/45 on 1–3★ · 95.4% on 5★</div>
+      </article>
+
       <article class="kpi-card">
         <div class="kpi-header">
-          <span class="kpi-label">Stores Below 4.9★ Median</span>
+          <span class="kpi-label">Written Diagnostic Signal</span>
+          <span class="kpi-tag">Small n</span>
+        </div>
+        <div class="kpi-value mono text-danger" id="kpi-signal-base">—</div>
+        <div class="kpi-sub" id="kpi-signal-sub">Only 1.6% of 1,553 reviews carry written complaint text (24 tagged)</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Metro Stores Below 4.9★</span>
           <span class="kpi-tag">100% 90d Covered</span>
         </div>
-        <div class="kpi-value mono text-warn" id="kpi-below-median">—</div>
-        <div class="kpi-sub" id="kpi-below-median-sub">Metro drag led by Bengaluru (4.6★) &amp; Delhi (4.8★)</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Last-90d 1–2★ Reviews</span>
-          <span class="kpi-tag">Apify Newest</span>
-        </div>
-        <div class="kpi-value mono text-danger" id="kpi-low12">—</div>
-        <div class="kpi-sub" id="kpi-low12-sub">Across — stores (— total 1–3★ in 90d)</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Stores Dropping (Last 90d)</span>
-          <span class="kpi-tag">90d &lt; Lifetime</span>
-        </div>
-        <div class="kpi-value mono text-danger" id="kpi-dropping">—</div>
-        <div class="kpi-sub" id="kpi-dropping-sub">— stores with 5+ 90d reviews below lifetime</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-header">
-          <span class="kpi-label">Low-Effort 5★ Share (90d)</span>
-          <span class="kpi-tag">Inflation Signal</span>
-        </div>
-        <div class="kpi-value mono" id="kpi-five-effort">—</div>
-        <div class="kpi-sub" id="kpi-five-effort-sub">Blank or ≤5-word 5★ reviews masking metro drag</div>
+        <div class="kpi-value mono" id="kpi-below-median">—</div>
+        <div class="kpi-sub" id="kpi-below-median-sub">Bengaluru 4.6★ (12/18) · New Delhi 4.8★ (18/28) vs. Tier-2 4.9★</div>
       </article>
     </section>
 
-    <div class="kpi-reconcile-note" id="kpi-insight-note">
-      <strong>Core 90-Day Finding:</strong> HealthKart’s national median looks pristine at <strong>4.9★</strong> (propped up by Tier-2 5★ volume and 66.2% blank/≤5-word 5★ reviews), but major metros are dragging below median — <strong>Bengaluru sits at a 4.6★ median (66.7% of stores &lt;4.9★)</strong> and <strong>New Delhi at 4.8★ (64.3% &lt;4.9★)</strong>. Across 1,553 newest 90-day reviews, ratings are dragged down by six concrete retail failures: <strong>Staff attitude &amp; pushy advice (40%)</strong>, <strong>Billing/SMS receipt &amp; return refusal (20%)</strong>, <strong>Product quality &amp; fake doubt (20%)</strong>, <strong>Prepaid order / store ops friction (20%)</strong>, <strong>Store vs. online price gap of ₹200–₹400 (16%)</strong>, and <strong>Stores locked during listed hours (16%)</strong>.
+    <div class="sample-notice" role="note" id="census-banner">
+      <strong>Data Scope &amp; Honesty Note:</strong> Zero synthetic data. Lifetime ratings cover 100% of HealthKart’s 227 active India stores (<code>stores.healthkart.com</code> + live Google Places API). Newest-first 90-day reviews (<code>2026-09-19</code> to <code>2026-12-18</code>) were scraped via Apify across <strong>151/227 stores</strong> — covering <strong>100% (93/93)</strong> of stores below 4.9★. Weekly 1–2★ share trendlines are intentionally omitted because per-store review caps inflate late-window December volume mechanically. Zero reviewer PII is stored.
     </div>
 
-    <!-- TAB 1: NATIONAL OVERVIEW & ALL 227 STORES -->
+    <!-- TAB 1: RATING SIGNAL AUDIT & ALL 227 STORES -->
     <section id="tab-stores" class="tab-panel active">
       <div class="charts-grid">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Why Ratings Dropped in Last 90 Days (Theme Breakdown)</h2>
-              <p class="card-sub" id="theme-coverage-sub">Tagged substantive written 1–3★ complaints (Rules + Gemini LLM) · Click any bar to inspect verbatim quotes</p>
+              <h2>90-Day Review Signal vs. Noise Anatomy (n = 1,553)</h2>
+              <p class="card-sub">Every bar shows exact review count (n) · Click the 1–3★ written complaints bar to inspect all 25 quotes</p>
             </div>
-            <span class="chip chip-teal" id="llm-badge">Rules + Gemini LLM</span>
+            <span class="chip chip-teal">Measurement Gap</span>
           </div>
           <div class="chart-wrap">
-            <canvas id="chart-themes"></canvas>
+            <canvas id="chart-anatomy"></canvas>
           </div>
         </article>
 
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Weekly 90-Day Share of 1–2★ Reviews &amp; Review Volume</h2>
-              <p class="card-sub">Weekly 1–2★ share (line, left axis) against weekly chronological review count (bars, right axis)</p>
+              <h2>Rating Ceiling Compression Across All 226 Rated Stores</h2>
+              <p class="card-sub">179 of 226 stores (79.2%) are packed into 4.8★–5.0★ — leaving minimal variance to detect store drift</p>
             </div>
-            <span class="chip">90d Weekly Trend</span>
+            <span class="chip">All 226 Rated Stores</span>
           </div>
           <div class="chart-wrap">
-            <canvas id="chart-weekly"></canvas>
+            <canvas id="chart-compression"></canvas>
           </div>
         </article>
       </div>
@@ -152,8 +169,8 @@
       <article class="card">
         <div class="card-header card-header-wrap">
           <div>
-            <h2>All 227 Active HealthKart India Stores — Lifetime vs. 90-Day Health</h2>
-            <p class="card-sub">Click any column header to sort · Click any row with 90d 1–3★ complaints to read anonymized quotes</p>
+            <h2>All 227 Active HealthKart India Stores — Lifetime Rating vs. 90-Day Signal</h2>
+            <p class="card-sub">Click any column header to sort · Click any row with written 1–3★ complaints to read anonymized quotes</p>
           </div>
           <div class="header-actions">
             <button id="btn-reset-filters" class="btn btn-ghost" type="button">Reset Filters</button>
@@ -169,18 +186,18 @@
           <select id="filter-city" class="select" aria-label="Filter by city">
             <option value="">All 101 Cities</option>
           </select>
-          <select id="filter-theme" class="select" aria-label="Filter by 90-day complaint theme">
-            <option value="">All 90d Complaint Themes</option>
+          <select id="filter-theme" class="select" aria-label="Filter by qualitative complaint tag">
+            <option value="">All Qualitative Tags (Small n)</option>
           </select>
           <select id="filter-band" class="select" aria-label="Filter by health band or scope">
-            <option value="">All Health Bands</option>
-            <option value="critical">Critical (&lt; 55)</option>
-            <option value="watch">Watch (55–74)</option>
-            <option value="healthy">Healthy (75–87)</option>
-            <option value="strong">Strong (88+)</option>
+            <option value="">All Stores (227)</option>
             <option value="below_median">Below 4.9★ National Median (93)</option>
             <option value="has_low12">Stores with 90d 1–2★ Hits (31)</option>
             <option value="apify_scraped">Apify 90d Scraped Only (151)</option>
+            <option value="critical">Critical Band (&lt; 55)</option>
+            <option value="watch">Watch Band (55–74)</option>
+            <option value="healthy">Healthy Band (75–87)</option>
+            <option value="strong">Strong Band (88+)</option>
           </select>
         </div>
 
@@ -194,7 +211,7 @@
                 <th data-sort="r90_mean" class="sortable num">90d Mean</th>
                 <th data-sort="delta_90d" class="sortable num">90d Delta</th>
                 <th data-sort="r90_low12_count" class="sortable sorted-desc num">90d 1–2★</th>
-                <th data-sort="top_theme" class="sortable">Top 90d Drag Theme</th>
+                <th data-sort="top_theme" class="sortable">90d Signal Tag</th>
                 <th data-sort="r90_count" class="sortable num">90d Rev</th>
                 <th data-sort="review_count" class="sortable num">Lifetime Rev</th>
               </tr>
@@ -214,42 +231,49 @@
       </article>
     </section>
 
-    <!-- TAB 2: 90-DAY DRAG & FALLING FASTEST -->
-    <section id="tab-falling" class="tab-panel">
+    <!-- TAB 2: THE 25 DIAGNOSTIC COMPLAINTS (QUALITATIVE SIGNAL LOG) -->
+    <section id="tab-evidence" class="tab-panel">
       <div class="section-intro card">
         <div class="intro-row">
           <div>
-            <h2>90-Day Rating Drag — Stores Dropping Below Lifetime or Taking 1–2★ Hits</h2>
-            <p class="card-sub">
-              Ranked by severity (negative 90-day delta vs. lifetime rating combined with severe 1–2★ hit count). Only substantive anonymized 1–3★ customer quotes are shown below; rating-only 1–2★ hits are labeled transparently.
+            <h2>All 25 Written Diagnostic Complaints — The Only Problem Signal in 1,553 Reviews</h2>
+            <p class="card-sub" id="evidence-sub">
+              <strong>Small-base discipline:</strong> Only 25 of 1,553 90-day reviews contain written complaints (24 tagged via rules + Gemini LLM; 100% received an owner reply). Treat these tags as <strong>qualitative signal with exact <code>n</code> shown</strong>, not a statistical fleet ranking. Blank 1–3★ ratings (16) and positive/neutral 2–3★ reviews (4) are cleanly separated.
             </p>
           </div>
           <div class="filter-inline">
-            <select id="falling-scope" class="select" aria-label="Filter falling store volume">
-              <option value="all">All Dropping / 1–2★ Stores</option>
-              <option value="min5">5+ 90-Day Reviews Only</option>
-              <option value="with_quotes">With Written 1–3★ Quotes Only</option>
-              <option value="multi_hit">2+ Severe 1–2★ Hits</option>
+            <select id="ev-kind" class="select" aria-label="Filter evidence type">
+              <option value="substantive">Substantive Written Complaints (n=25)</option>
+              <option value="all_written">All Written 1–3★ Reviews (n=29)</option>
+              <option value="all">All 1–3★ incl. Blank Ratings (n=45)</option>
             </select>
-            <select id="falling-theme-filter" class="select" aria-label="Filter falling stores by theme">
-              <option value="">All Driving Themes</option>
+            <select id="ev-theme" class="select" aria-label="Filter evidence by tag">
+              <option value="">All Tags (n=24 tagged)</option>
             </select>
-            <input type="search" id="falling-search" class="input" placeholder="Search city or store…" aria-label="Search falling stores" />
+            <select id="ev-star" class="select" aria-label="Filter evidence by stars">
+              <option value="">All Stars (1–3★)</option>
+              <option value="1">1★ Only (n=30)</option>
+              <option value="2">2★ Only (n=6)</option>
+              <option value="3">3★ Only (n=9)</option>
+            </select>
+            <input type="search" id="ev-search" class="input" placeholder="Search quote text or city…" aria-label="Search quotes" />
           </div>
         </div>
+
+        <div class="signal-pill-strip" id="signal-pill-strip" aria-label="Qualitative tag counts (small n)"></div>
       </div>
 
-      <div id="falling-grid" class="falling-grid"></div>
+      <div id="evidence-list" class="evidence-grid"></div>
     </section>
 
-    <!-- TAB 3: CITY VIEW -->
+    <!-- TAB 3: METRO VS TIER-2 (CITY VIEW) -->
     <section id="tab-cities" class="tab-panel">
       <div class="charts-grid">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Top 15 Cities — Lifetime Median vs. % of Stores Below 4.9★</h2>
-              <p class="card-sub">Bengaluru (4.6★) and New Delhi (4.8★) trail Tier-2 cities (Lucknow, Patna, Ludhiana at 4.9★)</p>
+              <h2>Top 15 Cities — % of Stores Below 4.9★ National Median</h2>
+              <p class="card-sub">Full-census view (n = 226 rated stores) · Bengaluru (4.6★) &amp; New Delhi (4.8★) trail Tier-2 cities (4.9★)</p>
             </div>
             <span class="chip">Metro vs. Tier-2</span>
           </div>
@@ -261,10 +285,10 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>90-Day Star Distribution &amp; 5★ Low-Effort Check</h2>
-              <p class="card-sub">1,553 chronological reviews (2026-09-19 to 2026-12-18) — why 4.9★ hides localized retail friction</p>
+              <h2>90-Day Owner Response Discipline &amp; Star Mix (n = 1,553)</h2>
+              <p class="card-sub">100% owner reply rate across all 1–3★ complaints (45/45) shows high team responsiveness</p>
             </div>
-            <span class="chip">Rating Anatomy</span>
+            <span class="chip chip-strong">100% Reply Rate</span>
           </div>
           <div class="chart-wrap">
             <canvas id="chart-stars"></canvas>
@@ -276,7 +300,7 @@
       <article class="card">
         <div class="card-header card-header-wrap">
           <div>
-            <h2>City-Level Store Health Rollup (Click any city to drill into its stores)</h2>
+            <h2>City-Level Store Health Rollup (Click any city to filter the store table)</h2>
             <p class="card-sub">Health bands: Critical (&lt;55), Watch (55–74), Healthy (75–87), Strong (88+)</p>
           </div>
           <div class="filter-inline">
@@ -298,7 +322,7 @@
                 <th class="num">&lt; 4.9★ Share</th>
                 <th class="num">90d Rev</th>
                 <th class="num">90d 1–2★</th>
-                <th>Top 90d Theme</th>
+                <th>Qualitative 90d Signal</th>
                 <th style="min-width:170px;">Health Bands</th>
               </tr>
             </thead>
@@ -308,37 +332,32 @@
       </article>
     </section>
 
-    <!-- TAB 4: 90-DAY VERBATIM EVIDENCE -->
-    <section id="tab-evidence" class="tab-panel">
+    <!-- TAB 4: 90D STORE WATCHLIST -->
+    <section id="tab-falling" class="tab-panel">
       <div class="section-intro card">
         <div class="intro-row">
           <div>
-            <h2>All 90-Day 1–3★ Verbatim Reviews (Anonymized Evidence Log)</h2>
-            <p class="card-sub" id="evidence-sub">
-              Every 1–3★ review pulled from Apify newest-first across the last 90 days. Positive/neutral 2–3★ text (e.g., “Good”, “Ok ok”) and blank ratings are transparently separated and never counted as operational complaints.
+            <h2>90-Day Store Watchlist — Outlets Taking 1–2★ Hits or Sitting Below Lifetime</h2>
+            <p class="card-sub">
+              Individual stores where a negative 90-day review surfaced despite national 4.9★ compression. Small per-store counts are displayed explicitly on every card alongside anonymized verbatim text.
             </p>
           </div>
           <div class="filter-inline">
-            <select id="ev-kind" class="select" aria-label="Filter evidence type">
-              <option value="substantive">Substantive Written Complaints Only (25)</option>
-              <option value="all_written">All Written 1–3★ Reviews (29)</option>
-              <option value="all">All 1–3★ incl. Blank Ratings (45)</option>
+            <select id="falling-scope" class="select" aria-label="Filter watchlist store volume">
+              <option value="with_quotes">With Written 1–3★ Signal Only</option>
+              <option value="all">All Dropping / 1–2★ Stores</option>
+              <option value="min5">5+ 90-Day Reviews Only</option>
+              <option value="multi_hit">2+ Severe 1–2★ Hits</option>
             </select>
-            <select id="ev-theme" class="select" aria-label="Filter evidence by theme">
-              <option value="">All Themes</option>
+            <select id="falling-theme-filter" class="select" aria-label="Filter watchlist by tag">
+              <option value="">All Signal Tags</option>
             </select>
-            <select id="ev-star" class="select" aria-label="Filter evidence by stars">
-              <option value="">All Stars (1–3★)</option>
-              <option value="1">1★ Only</option>
-              <option value="2">2★ Only</option>
-              <option value="3">3★ Only</option>
-            </select>
-            <input type="search" id="ev-search" class="input" placeholder="Search quote text or city…" aria-label="Search quotes" />
+            <input type="search" id="falling-search" class="input" placeholder="Search city or store…" aria-label="Search watchlist" />
           </div>
         </div>
       </div>
 
-      <div id="evidence-list" class="evidence-grid"></div>
+      <div id="falling-grid" class="falling-grid"></div>
     </section>
 
     <!-- TAB 5: METHODOLOGY & PRIVACY -->
@@ -350,18 +369,17 @@
         </article>
 
         <article class="card">
-          <h2>Apify 90-Day Coverage &amp; Budget Transparency</h2>
-          <ul class="method-list" id="method-apify-list">
-            <li><strong>Official Store Universe:</strong> Discovered <strong>227/227</strong> operational HealthKart India stores across 101 cities and 24 states directly from <code>stores.healthkart.com/sitemap.xml</code> (38 paginated locator pages = 227 stores, 100% match).</li>
-            <li><strong>Live Google Places Verification:</strong> Every store was enriched with live Google Places API (New) ratings, lifetime review counts, and <code>OPERATIONAL</code> status on <code>2026-12-18</code>.</li>
-            <li><strong>Chronological Newest-First Apify Scrape:</strong> Using <code>compass/google-maps-reviews-scraper</code> with <code>reviewsSort: "newest"</code> and <code>reviewsStartDate: "2026-09-19"</code> (exact 90-day window), we prioritized the lowest-rated stores first.</li>
-            <li><strong>Honest Coverage Ceiling:</strong> The Apify scrape reached <strong>151 / 227 stores (1,553 reviews)</strong> before hitting the account’s $5.00 monthly credit ceiling — covering <strong>100% (93/93)</strong> of all HealthKart stores rated below the 4.9★ national median. The 76 unscraped stores all sit at <strong>4.9★–5.0★</strong> and are transparently badged as <code>Unscraped (4.9–5.0★)</code> rather than imputed.</li>
+          <h2>Why We Dropped Weekly Trendlines &amp; Oversold Theme Charts</h2>
+          <ul class="method-list">
+            <li><strong>No weekly cap artefact:</strong> Because Apify scrapes newest-first with a per-store cap (25 reviews/store across core chunks, 5 on the final partial chunk), high-velocity stores concentrate into early December (<strong>847 reviews in Dec 1–18</strong> vs. <strong>706 across the prior 73 days</strong>). Plotting a weekly 1–2★ share line would mechanically drive the line down in December as a sampling artefact, so we removed it entirely.</li>
+            <li><strong>No inflated small-n theme ranking:</strong> Out of 1,553 90-day reviews, only <strong>25 contain written complaints</strong> (24 tagged; top tag <code>n=10</code>). Rather than framing <code>n=10</code> as a statistical ops ranking against 46,274 lifetime reviews, we lead with the <strong>measurement finding</strong> (66.1% low-effort 5★ noise + 79.2% store compression in 4.8★–5.0★) and surface all 25 quotes transparently with exact <code>n</code>.</li>
+            <li><strong>Apify Coverage Ceiling:</strong> Prioritizing lowest-rated stores first covered <strong>151/227 stores</strong> — including <strong>100% (93/93)</strong> of all stores below 4.9★ — before the account’s $5.00 monthly credit cap. All 76 unscraped stores sit at 4.9★–5.0★ and are labeled <code>Unscraped (4.9–5.0★)</code>.</li>
           </ul>
         </article>
 
         <article class="card">
-          <h2>Two-Stage Complaint Theme Pipeline</h2>
-          <p class="card-sub" style="margin-bottom:10px;">Every 1–3★ review from the last 90 days passes through deterministic HealthKart retail rules plus a Gemini LLM verification pass across 6 concrete themes:</p>
+          <h2>Qualitative Tag Definitions (Small n = 24 Tagged / 25 Written)</h2>
+          <p class="card-sub" style="margin-bottom:10px;">Every written 1–3★ review was tagged via deterministic keyword rules plus a Gemini LLM verification pass (<code>gemini-3.5-flash-lite</code>). Multi-label tagging is allowed:</p>
           <ol class="method-list" id="method-themes-list"></ol>
         </article>
 
@@ -370,7 +388,7 @@
           <ul class="method-list">
             <li><strong>Lifetime Rating (35 pts):</strong> Scales live Google lifetime rating from 3.5★ (0 pts) to 5.0★ (35 pts).</li>
             <li><strong>90-Day Trend Momentum (30 pts):</strong> Neutral (0.0 delta) scores 24 pts; negative drops scale linearly down to 0 pts (−1.2★); positive gains rise to 30 pts.</li>
-            <li><strong>90-Day 1–2★ Share (25 pts):</strong> Scales down linearly from 0% (25 pts) to 25%+ (0 pts), with a −4 pt repeat-hit penalty when a store takes 2+ severe 1–2★ hits in 90 days.</li>
+            <li><strong>90-Day 1–2★ Share (25 pts):</strong> Scales down linearly from 0% (25 pts) to 25%+ (0 pts), with a −4 pt repeat-hit penalty for 2+ 1–2★ hits in 90 days.</li>
             <li><strong>Review Volume Depth (10 pts):</strong> Log-scaled total lifetime review volume.</li>
             <li><strong>Strict Privacy Guarantee:</strong> Scraped with <code>personalData: false</code> and stripped at ingestion — zero reviewer names, user IDs, profile links, avatars, emails, or personal phone numbers exist anywhere in <code>/data</code>. Verified automatically by <code>scripts/4-verify-privacy-and-data.mjs</code>.</li>
           </ul>
@@ -398,7 +416,7 @@
       <div>
         <div>
           <strong>Lakshay Papneja</strong> ·
-          <a class="footer-link" href="mailto:thefinancialnerds@gmail.com">thefinancialnerds@gmail.com</a> ·
+          <a class="footer-link" href="mailto:lakshaypapneja6@gmail.com">lakshaypapneja6@gmail.com</a> ·
           <a class="footer-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
         </div>
         <div style="margin-top:3px;">Built independently from public Google Maps &amp; store locator data — not affiliated with or endorsed by Bright Lifecare Pvt. Ltd. (HealthKart).</div>

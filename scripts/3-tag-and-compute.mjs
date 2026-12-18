@@ -547,16 +547,74 @@ async function main() {
     })
     .sort((a, b) => (b.is_substantive_complaint - a.is_substantive_complaint) || a.rating - b.rating || String(b.date || '').localeCompare(String(a.date || '')));
 
-  // 5★ review effort / solicitation signal
+  // 5★ review effort / signal-vs-noise anatomy across all 1,553 90-day reviews
   const fiveStarRevs = reviews90d.filter((r) => r.rating === 5);
+  const fourStarRevs = reviews90d.filter((r) => r.rating === 4);
   const fiveStarBlank = fiveStarRevs.filter((r) => !cleanQuoteText(r.text)).length;
   const fiveStarShort = fiveStarRevs.filter((r) => {
     const t = cleanQuoteText(r.text);
     return t && t.split(/\s+/).length <= 5;
   }).length;
+  const fiveStarSubstantive = fiveStarRevs.length - fiveStarBlank - fiveStarShort;
   const fiveStarStaffMention = fiveStarRevs.filter((r) =>
     /\b(staff|brother|bhaiya|sir|mam|ma'am|ji|helped|guided|supportive|polite|friendly|behaviour|behavior)\b/i.test(cleanQuoteText(r.text))
   ).length;
+  const fiveStarReplied = fiveStarRevs.filter((r) => r.has_owner_reply).length;
+  const low13NonSubstantive = lowReviews13.length - substantiveWrittenCount;
+
+  const signalAnatomy = [
+    {
+      id: 'five_short',
+      label: '5★ Short praise (≤5 words)',
+      count: fiveStarShort,
+      share_of_all: reviews90d.length ? round2((fiveStarShort / reviews90d.length) * 100) : 0,
+      bucket: 'noise',
+    },
+    {
+      id: 'five_substantive',
+      label: '5★ Written praise (>5 words)',
+      count: fiveStarSubstantive,
+      share_of_all: reviews90d.length ? round2((fiveStarSubstantive / reviews90d.length) * 100) : 0,
+      bucket: 'praise',
+    },
+    {
+      id: 'five_blank',
+      label: '5★ Completely blank (0 words)',
+      count: fiveStarBlank,
+      share_of_all: reviews90d.length ? round2((fiveStarBlank / reviews90d.length) * 100) : 0,
+      bucket: 'noise',
+    },
+    {
+      id: 'four_star',
+      label: '4★ Reviews',
+      count: fourStarRevs.length,
+      share_of_all: reviews90d.length ? round2((fourStarRevs.length / reviews90d.length) * 100) : 0,
+      bucket: 'neutral',
+    },
+    {
+      id: 'low13_written_complaint',
+      label: '1–3★ Written complaints (diagnostic signal)',
+      count: substantiveWrittenCount,
+      share_of_all: reviews90d.length ? round2((substantiveWrittenCount / reviews90d.length) * 100) : 0,
+      bucket: 'signal',
+    },
+    {
+      id: 'low13_blank_neutral',
+      label: '1–3★ Blank or neutral text',
+      count: low13NonSubstantive,
+      share_of_all: reviews90d.length ? round2((low13NonSubstantive / reviews90d.length) * 100) : 0,
+      bucket: 'neutral',
+    },
+  ];
+
+  // Store-level lifetime rating compression histogram (226 rated stores)
+  const ratingBuckets = [
+    { label: '5.0★', count: stores.filter((s) => s.google_rating === 5).length },
+    { label: '4.9★', count: stores.filter((s) => s.google_rating === 4.9).length },
+    { label: '4.8★', count: stores.filter((s) => s.google_rating === 4.8).length },
+    { label: '4.6–4.7★', count: stores.filter((s) => s.google_rating != null && s.google_rating >= 4.6 && s.google_rating <= 4.7).length },
+    { label: '≤4.5★', count: stores.filter((s) => s.google_rating != null && s.google_rating <= 4.5).length },
+  ];
 
   const scrapedWithReviews = computedStores.filter((s) => s.apify_scraped && s.r90_count > 0);
   const below49Total = computedStores.filter((s) => s.rating != null && s.rating < 4.9).length;
@@ -564,6 +622,7 @@ async function main() {
 
   const low12Total = reviews90d.filter((r) => r.rating <= 2).length;
   const low12Replied = reviews90d.filter((r) => r.rating <= 2 && r.has_owner_reply).length;
+  const low13Replied = lowReviews13.filter((r) => r.has_owner_reply).length;
   const r90AllMean = reviews90d.length ? round2(reviews90d.reduce((a, r) => a + r.rating, 0) / reviews90d.length) : null;
 
   const dashboard = {
@@ -615,13 +674,22 @@ async function main() {
       five_star_low_effort_share: fiveStarRevs.length ? round2(((fiveStarBlank + fiveStarShort) / fiveStarRevs.length) * 100) : 0,
       five_star_blank_count: fiveStarBlank,
       five_star_short_count: fiveStarShort,
+      five_star_substantive_count: fiveStarSubstantive,
+      five_star_low_effort_share_of_all: reviews90d.length ? round2(((fiveStarBlank + fiveStarShort) / reviews90d.length) * 100) : 0,
+      r90_substantive_share_of_all: reviews90d.length ? round2((substantiveWrittenCount / reviews90d.length) * 100) : 0,
       five_star_staff_mention_count: fiveStarStaffMention,
+      owner_reply_low12_count: low12Replied,
       owner_reply_rate_low12_pct: low12Total ? round2((low12Replied / low12Total) * 100) : 0,
+      owner_reply_low13_count: low13Replied,
+      owner_reply_rate_low13_pct: lowReviews13.length ? round2((low13Replied / lowReviews13.length) * 100) : 0,
+      owner_reply_rate_five_pct: fiveStarRevs.length ? round2((fiveStarReplied / fiveStarRevs.length) * 100) : 0,
       star_distribution_90d: [1, 2, 3, 4, 5].map((st) => ({
         stars: st,
         count: reviews90d.filter((r) => r.rating === st).length,
       })),
     },
+    signal_anatomy: signalAnatomy,
+    rating_buckets: ratingBuckets,
     weekly_trend: weeklyTrend,
     themes: themeSummary,
     falling_fastest: fallingStores,
