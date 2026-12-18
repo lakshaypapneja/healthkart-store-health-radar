@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthKart Store Health Radar — Pan-India 90-Day Census</title>
+  <meta name="description" content="Independent static analytics dashboard tracking live Google Maps ratings across all 227 active HealthKart India stores and chronological last-90-days customer reviews." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">HK</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>HealthKart Store Health Radar</h1>
+            <span class="badge badge-live">Pan-India Store Census · 90-Day Apify Reviews</span>
+          </div>
+          <p class="brand-subtitle">
+            All <span id="sub-store-count">227</span> active HealthKart stores across <span id="sub-city-count">101</span> cities · Built by <strong>Lakshay Papneja</strong> ·
+            <a class="header-link" href="mailto:thefinancialnerds@gmail.com">thefinancialnerds@gmail.com</a> ·
+            <a class="header-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
+          </p>
+        </div>
+      </div>
+      <div class="snapshot-meta">
+        <div class="meta-pill">
+          <span class="meta-label">Data Pull Date</span>
+          <strong class="meta-value mono" id="pull-date">Loading…</strong>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-label">Active Stores</span>
+          <strong class="meta-value mono" id="meta-stores">—</strong>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-label">Last-90d Reviews</span>
+          <strong class="meta-value mono" id="meta-reviews">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-strip" aria-label="Dashboard sections">
+      <div class="container nav-inner">
+        <button class="nav-tab active" data-tab="stores" type="button">
+          National Overview <span class="tab-count" id="count-stores">227</span>
+        </button>
+        <button class="nav-tab" data-tab="falling" type="button">
+          90-Day Drag &amp; Falling <span class="tab-count tab-count-danger" id="count-falling">—</span>
+        </button>
+        <button class="nav-tab" data-tab="cities" type="button">
+          City View <span class="tab-count" id="count-cities">101</span>
+        </button>
+        <button class="nav-tab" data-tab="evidence" type="button">
+          90d 1–3★ Evidence <span class="tab-count tab-count-warn" id="count-evidence">—</span>
+        </button>
+        <button class="nav-tab nav-tab-right" data-tab="methodology" type="button">
+          Methodology &amp; Privacy
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div class="sample-notice" role="note" id="census-banner">
+      <strong>Independent Public-Data Audit:</strong> Zero synthetic data. Lifetime store ratings cover 100% of HealthKart’s 227 active India stores (via <code>stores.healthkart.com</code> + live Google Places API). Last-90-days chronological reviews (<code>2026-09-19</code> to <code>2026-12-18</code>) were pulled newest-first via Apify across <strong>151/227 stores</strong> — covering <strong>100% (93/93)</strong> of every store rated below the 4.9★ median. Zero reviewer PII is stored.
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="HealthKart Pan-India store health KPIs">
+      <article class="kpi-card kpi-card-hero">
+        <div class="kpi-header">
+          <span class="kpi-label">National Median Rating</span>
+          <span class="kpi-tag">All 226 Rated</span>
+        </div>
+        <div class="kpi-value mono" id="kpi-lifetime-median">—</div>
+        <div class="kpi-sub" id="kpi-lifetime-sub">Mean — · — lifetime Google reviews</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Stores Below 4.9★ Median</span>
+          <span class="kpi-tag">100% 90d Covered</span>
+        </div>
+        <div class="kpi-value mono text-warn" id="kpi-below-median">—</div>
+        <div class="kpi-sub" id="kpi-below-median-sub">Metro drag led by Bengaluru (4.6★) &amp; Delhi (4.8★)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Last-90d 1–2★ Reviews</span>
+          <span class="kpi-tag">Apify Newest</span>
+        </div>
+        <div class="kpi-value mono text-danger" id="kpi-low12">—</div>
+        <div class="kpi-sub" id="kpi-low12-sub">Across — stores (— total 1–3★ in 90d)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Stores Dropping (Last 90d)</span>
+          <span class="kpi-tag">90d &lt; Lifetime</span>
+        </div>
+        <div class="kpi-value mono text-danger" id="kpi-dropping">—</div>
+        <div class="kpi-sub" id="kpi-dropping-sub">— stores with 5+ 90d reviews below lifetime</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Low-Effort 5★ Share (90d)</span>
+          <span class="kpi-tag">Inflation Signal</span>
+        </div>
+        <div class="kpi-value mono" id="kpi-five-effort">—</div>
+        <div class="kpi-sub" id="kpi-five-effort-sub">Blank or ≤5-word 5★ reviews masking metro drag</div>
+      </article>
+    </section>
+
+    <div class="kpi-reconcile-note" id="kpi-insight-note">
+      <strong>Core 90-Day Finding:</strong> HealthKart’s national median looks pristine at <strong>4.9★</strong> (propped up by Tier-2 5★ volume and 66.2% blank/≤5-word 5★ reviews), but major metros are dragging below median — <strong>Bengaluru sits at a 4.6★ median (66.7% of stores &lt;4.9★)</strong> and <strong>New Delhi at 4.8★ (64.3% &lt;4.9★)</strong>. Across 1,553 newest 90-day reviews, ratings are dragged down by six concrete retail failures: <strong>Staff attitude &amp; pushy advice (40%)</strong>, <strong>Billing/SMS receipt &amp; return refusal (20%)</strong>, <strong>Product quality &amp; fake doubt (20%)</strong>, <strong>Prepaid order / store ops friction (20%)</strong>, <strong>Store vs. online price gap of ₹200–₹400 (16%)</strong>, and <strong>Stores locked during listed hours (16%)</strong>.
+    </div>
+
+    <!-- TAB 1: NATIONAL OVERVIEW & ALL 227 STORES -->
+    <section id="tab-stores" class="tab-panel active">
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Why Ratings Dropped in Last 90 Days (Theme Breakdown)</h2>
+              <p class="card-sub" id="theme-coverage-sub">Tagged substantive written 1–3★ complaints (Rules + Gemini LLM) · Click any bar to inspect verbatim quotes</p>
+            </div>
+            <span class="chip chip-teal" id="llm-badge">Rules + Gemini LLM</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-themes"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Weekly 90-Day Share of 1–2★ Reviews &amp; Review Volume</h2>
+              <p class="card-sub">Weekly 1–2★ share (line, left axis) against weekly chronological review count (bars, right axis)</p>
+            </div>
+            <span class="chip">90d Weekly Trend</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-weekly"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2>All 227 Active HealthKart India Stores — Lifetime vs. 90-Day Health</h2>
+            <p class="card-sub">Click any column header to sort · Click any row with 90d 1–3★ complaints to read anonymized quotes</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-reset-filters" class="btn btn-ghost" type="button">Reset Filters</button>
+            <button id="btn-export-csv" class="btn btn-secondary" type="button">Export Filtered CSV</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="filter-search" class="input" placeholder="Search store, locality, city, or pincode (Bengaluru, HRBR, Gachibowli, Kanpur…)" aria-label="Search HealthKart stores" />
+          <select id="filter-state" class="select" aria-label="Filter by state">
+            <option value="">All 24 States</option>
+          </select>
+          <select id="filter-city" class="select" aria-label="Filter by city">
+            <option value="">All 101 Cities</option>
+          </select>
+          <select id="filter-theme" class="select" aria-label="Filter by 90-day complaint theme">
+            <option value="">All 90d Complaint Themes</option>
+          </select>
+          <select id="filter-band" class="select" aria-label="Filter by health band or scope">
+            <option value="">All Health Bands</option>
+            <option value="critical">Critical (&lt; 55)</option>
+            <option value="watch">Watch (55–74)</option>
+            <option value="healthy">Healthy (75–87)</option>
+            <option value="strong">Strong (88+)</option>
+            <option value="below_median">Below 4.9★ National Median (93)</option>
+            <option value="has_low12">Stores with 90d 1–2★ Hits (31)</option>
+            <option value="apify_scraped">Apify 90d Scraped Only (151)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="stores-table">
+            <thead>
+              <tr>
+                <th data-sort="name" class="sortable">Store &amp; Location</th>
+                <th data-sort="health_score" class="sortable num">Health</th>
+                <th data-sort="rating" class="sortable num">Lifetime</th>
+                <th data-sort="r90_mean" class="sortable num">90d Mean</th>
+                <th data-sort="delta_90d" class="sortable num">90d Delta</th>
+                <th data-sort="r90_low12_count" class="sortable sorted-desc num">90d 1–2★</th>
+                <th data-sort="top_theme" class="sortable">Top 90d Drag Theme</th>
+                <th data-sort="r90_count" class="sortable num">90d Rev</th>
+                <th data-sort="review_count" class="sortable num">Lifetime Rev</th>
+              </tr>
+            </thead>
+            <tbody id="stores-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <span class="pagination-info" id="pagination-info">Showing 0 of 0 stores</span>
+          <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn btn-ghost" type="button">Previous</button>
+            <span class="mono page-indicator" id="page-indicator">1 / 1</span>
+            <button id="btn-next-page" class="btn btn-ghost" type="button">Next</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: 90-DAY DRAG & FALLING FASTEST -->
+    <section id="tab-falling" class="tab-panel">
+      <div class="section-intro card">
+        <div class="intro-row">
+          <div>
+            <h2>90-Day Rating Drag — Stores Dropping Below Lifetime or Taking 1–2★ Hits</h2>
+            <p class="card-sub">
+              Ranked by severity (negative 90-day delta vs. lifetime rating combined with severe 1–2★ hit count). Only substantive anonymized 1–3★ customer quotes are shown below; rating-only 1–2★ hits are labeled transparently.
+            </p>
+          </div>
+          <div class="filter-inline">
+            <select id="falling-scope" class="select" aria-label="Filter falling store volume">
+              <option value="all">All Dropping / 1–2★ Stores</option>
+              <option value="min5">5+ 90-Day Reviews Only</option>
+              <option value="with_quotes">With Written 1–3★ Quotes Only</option>
+              <option value="multi_hit">2+ Severe 1–2★ Hits</option>
+            </select>
+            <select id="falling-theme-filter" class="select" aria-label="Filter falling stores by theme">
+              <option value="">All Driving Themes</option>
+            </select>
+            <input type="search" id="falling-search" class="input" placeholder="Search city or store…" aria-label="Search falling stores" />
+          </div>
+        </div>
+      </div>
+
+      <div id="falling-grid" class="falling-grid"></div>
+    </section>
+
+    <!-- TAB 3: CITY VIEW -->
+    <section id="tab-cities" class="tab-panel">
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Top 15 Cities — Lifetime Median vs. % of Stores Below 4.9★</h2>
+              <p class="card-sub">Bengaluru (4.6★) and New Delhi (4.8★) trail Tier-2 cities (Lucknow, Patna, Ludhiana at 4.9★)</p>
+            </div>
+            <span class="chip">Metro vs. Tier-2</span>
+          </div>
+          <div class="chart-wrap chart-wrap-tall">
+            <canvas id="chart-cities"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>90-Day Star Distribution &amp; 5★ Low-Effort Check</h2>
+              <p class="card-sub">1,553 chronological reviews (2026-09-19 to 2026-12-18) — why 4.9★ hides localized retail friction</p>
+            </div>
+            <span class="chip">Rating Anatomy</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-stars"></canvas>
+          </div>
+          <div class="anatomy-callout" id="anatomy-callout"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header card-header-wrap">
+          <div>
+            <h2>City-Level Store Health Rollup (Click any city to drill into its stores)</h2>
+            <p class="card-sub">Health bands: Critical (&lt;55), Watch (55–74), Healthy (75–87), Strong (88+)</p>
+          </div>
+          <div class="filter-inline">
+            <label class="toggle-chip">
+              <input type="checkbox" id="city-min2" checked />
+              <span>Cities with 2+ stores only</span>
+            </label>
+            <input type="search" id="city-search" class="input" placeholder="Search city or state…" aria-label="Search cities" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>State</th>
+                <th class="num">Stores</th>
+                <th class="num">Lifetime Median</th>
+                <th class="num">&lt; 4.9★ Share</th>
+                <th class="num">90d Rev</th>
+                <th class="num">90d 1–2★</th>
+                <th>Top 90d Theme</th>
+                <th style="min-width:170px;">Health Bands</th>
+              </tr>
+            </thead>
+            <tbody id="cities-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: 90-DAY VERBATIM EVIDENCE -->
+    <section id="tab-evidence" class="tab-panel">
+      <div class="section-intro card">
+        <div class="intro-row">
+          <div>
+            <h2>All 90-Day 1–3★ Verbatim Reviews (Anonymized Evidence Log)</h2>
+            <p class="card-sub" id="evidence-sub">
+              Every 1–3★ review pulled from Apify newest-first across the last 90 days. Positive/neutral 2–3★ text (e.g., “Good”, “Ok ok”) and blank ratings are transparently separated and never counted as operational complaints.
+            </p>
+          </div>
+          <div class="filter-inline">
+            <select id="ev-kind" class="select" aria-label="Filter evidence type">
+              <option value="substantive">Substantive Written Complaints Only (25)</option>
+              <option value="all_written">All Written 1–3★ Reviews (29)</option>
+              <option value="all">All 1–3★ incl. Blank Ratings (45)</option>
+            </select>
+            <select id="ev-theme" class="select" aria-label="Filter evidence by theme">
+              <option value="">All Themes</option>
+            </select>
+            <select id="ev-star" class="select" aria-label="Filter evidence by stars">
+              <option value="">All Stars (1–3★)</option>
+              <option value="1">1★ Only</option>
+              <option value="2">2★ Only</option>
+              <option value="3">3★ Only</option>
+            </select>
+            <input type="search" id="ev-search" class="input" placeholder="Search quote text or city…" aria-label="Search quotes" />
+          </div>
+        </div>
+      </div>
+
+      <div id="evidence-list" class="evidence-grid"></div>
+    </section>
+
+    <!-- TAB 5: METHODOLOGY & PRIVACY -->
+    <section id="tab-methodology" class="tab-panel">
+      <div class="methodology-grid">
+        <article class="card">
+          <h2>What Was Collected (Zero Synthetic Data)</h2>
+          <ul class="method-list" id="method-sampled-list"></ul>
+        </article>
+
+        <article class="card">
+          <h2>Apify 90-Day Coverage &amp; Budget Transparency</h2>
+          <ul class="method-list" id="method-apify-list">
+            <li><strong>Official Store Universe:</strong> Discovered <strong>227/227</strong> operational HealthKart India stores across 101 cities and 24 states directly from <code>stores.healthkart.com/sitemap.xml</code> (38 paginated locator pages = 227 stores, 100% match).</li>
+            <li><strong>Live Google Places Verification:</strong> Every store was enriched with live Google Places API (New) ratings, lifetime review counts, and <code>OPERATIONAL</code> status on <code>2026-12-18</code>.</li>
+            <li><strong>Chronological Newest-First Apify Scrape:</strong> Using <code>compass/google-maps-reviews-scraper</code> with <code>reviewsSort: "newest"</code> and <code>reviewsStartDate: "2026-09-19"</code> (exact 90-day window), we prioritized the lowest-rated stores first.</li>
+            <li><strong>Honest Coverage Ceiling:</strong> The Apify scrape reached <strong>151 / 227 stores (1,553 reviews)</strong> before hitting the account’s $5.00 monthly credit ceiling — covering <strong>100% (93/93)</strong> of all HealthKart stores rated below the 4.9★ national median. The 76 unscraped stores all sit at <strong>4.9★–5.0★</strong> and are transparently badged as <code>Unscraped (4.9–5.0★)</code> rather than imputed.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Two-Stage Complaint Theme Pipeline</h2>
+          <p class="card-sub" style="margin-bottom:10px;">Every 1–3★ review from the last 90 days passes through deterministic HealthKart retail rules plus a Gemini LLM verification pass across 6 concrete themes:</p>
+          <ol class="method-list" id="method-themes-list"></ol>
+        </article>
+
+        <article class="card">
+          <h2>Health Score Formula &amp; Zero-PII Guarantee</h2>
+          <ul class="method-list">
+            <li><strong>Lifetime Rating (35 pts):</strong> Scales live Google lifetime rating from 3.5★ (0 pts) to 5.0★ (35 pts).</li>
+            <li><strong>90-Day Trend Momentum (30 pts):</strong> Neutral (0.0 delta) scores 24 pts; negative drops scale linearly down to 0 pts (−1.2★); positive gains rise to 30 pts.</li>
+            <li><strong>90-Day 1–2★ Share (25 pts):</strong> Scales down linearly from 0% (25 pts) to 25%+ (0 pts), with a −4 pt repeat-hit penalty when a store takes 2+ severe 1–2★ hits in 90 days.</li>
+            <li><strong>Review Volume Depth (10 pts):</strong> Log-scaled total lifetime review volume.</li>
+            <li><strong>Strict Privacy Guarantee:</strong> Scraped with <code>personalData: false</code> and stripped at ingestion — zero reviewer names, user IDs, profile links, avatars, emails, or personal phone numbers exist anywhere in <code>/data</code>. Verified automatically by <code>scripts/4-verify-privacy-and-data.mjs</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Store Verbatim Modal -->
+  <div id="store-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title">Store Details</h3>
+          <p class="card-sub" id="modal-subtitle"></p>
+        </div>
+        <button id="modal-close" class="btn btn-ghost" type="button" aria-label="Close modal">Close ✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div>
+          <strong>Lakshay Papneja</strong> ·
+          <a class="footer-link" href="mailto:thefinancialnerds@gmail.com">thefinancialnerds@gmail.com</a> ·
+          <a class="footer-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
+        </div>
+        <div style="margin-top:3px;">Built independently from public Google Maps &amp; store locator data — not affiliated with or endorsed by Bright Lifecare Pvt. Ltd. (HealthKart).</div>
+      </div>
+      <span class="mono" id="footer-snapshot">Static JSON snapshot</span>
+    </div>
+  </footer>
+</body>
+</html>
