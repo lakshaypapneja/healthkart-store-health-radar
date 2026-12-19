@@ -588,6 +588,10 @@ body {
   margin-bottom: 14px;
 }
 
+.filter-bar-4 {
+  grid-template-columns: 2fr repeat(3, minmax(150px, 1fr));
+}
+
 .filter-inline {
   display: flex;
   gap: 10px;
