@@ -256,8 +256,8 @@ async function main() {
     const fiveRevs = revs.filter((r) => r.rating === 5);
     const fiveBlank = fiveRevs.filter((r) => !r.clean_text).length;
     const fiveShort = fiveRevs.filter((r) => r.clean_text && wordCount(r.clean_text) <= 5).length;
-    const fiveLowEffort = fiveBlank + fiveShort;
-    const fiveNoisePct = fiveRevs.length ? round2((fiveLowEffort / fiveRevs.length) * 100) : null;
+    const fiveThin = fiveBlank + fiveShort;
+    const fiveThinPct = fiveRevs.length ? round2((fiveThin / fiveRevs.length) * 100) : null;
 
     const low12 = revs.filter((r) => r.rating <= 2);
     const low13 = revs.filter((r) => r.rating <= 3);
@@ -311,8 +311,8 @@ async function main() {
       r90_five_count: fiveRevs.length,
       r90_five_blank_count: fiveBlank,
       r90_five_short_count: fiveShort,
-      r90_five_low_effort_count: fiveLowEffort,
-      r90_five_noise_pct: fiveNoisePct,
+      r90_five_thin_count: fiveThin,
+      r90_five_thin_pct: fiveThinPct,
       r90_low12_count: low12.length,
       r90_low13_count: low13.length,
       r90_written_complaints_count: quotes13.length,
@@ -324,10 +324,10 @@ async function main() {
 
   const storeByCode = new Map(computedStores.map((s) => [s.code, s]));
 
-  // 5★ Low-Effort Noise Leaderboard (all high-velocity stores with >=15 5★ reviews in last 90d)
-  const noiseLeaderboard = computedStores
+  // 5★ thin / signal-free leaderboard (all high-velocity stores with >=15 5★ reviews in last 90d)
+  const thin5Leaderboard = computedStores
     .filter((s) => s.r90_five_count >= 15)
-    .sort((a, b) => b.r90_five_noise_pct - a.r90_five_noise_pct || b.r90_five_blank_count - a.r90_five_blank_count || b.r90_five_count - a.r90_five_count)
+    .sort((a, b) => b.r90_five_thin_pct - a.r90_five_thin_pct || b.r90_five_blank_count - a.r90_five_blank_count || b.r90_five_count - a.r90_five_count)
     .map((s, idx) => ({
       rank: idx + 1,
       code: s.code,
@@ -340,8 +340,8 @@ async function main() {
       r90_five_count: s.r90_five_count,
       r90_five_blank_count: s.r90_five_blank_count,
       r90_five_short_count: s.r90_five_short_count,
-      r90_five_low_effort_count: s.r90_five_low_effort_count,
-      r90_five_noise_pct: s.r90_five_noise_pct,
+      r90_five_thin_count: s.r90_five_thin_count,
+      r90_five_thin_pct: s.r90_five_thin_pct,
       r90_low12_count: s.r90_low12_count,
       r90_reply_rate_pct: s.r90_reply_rate_pct,
     }));
@@ -371,7 +371,7 @@ async function main() {
       const scraped = g.stores.filter((s) => s.apify_scraped);
       const r90Total = scraped.reduce((a, s) => a + s.r90_count, 0);
       const r90Five = scraped.reduce((a, s) => a + s.r90_five_count, 0);
-      const r90FiveNoise = scraped.reduce((a, s) => a + s.r90_five_low_effort_count, 0);
+      const r90FiveThin = scraped.reduce((a, s) => a + s.r90_five_thin_count, 0);
       const r90Low12 = scraped.reduce((a, s) => a + s.r90_low12_count, 0);
       const belowMed = g.stores.filter((s) => s.below_national_median).length;
       const inCeiling = g.stores.filter((s) => s.rating != null && s.rating >= 4.8).length;
@@ -389,7 +389,7 @@ async function main() {
         ceiling_48_50_pct: rated.length ? round2((inCeiling / rated.length) * 100) : 0,
         r90_reviews: r90Total,
         r90_five_count: r90Five,
-        r90_five_noise_pct: r90Five >= 5 ? round2((r90FiveNoise / r90Five) * 100) : null,
+        r90_five_thin_pct: r90Five >= 5 ? round2((r90FiveThin / r90Five) * 100) : null,
         r90_low12_count: r90Low12,
       };
     })
@@ -434,12 +434,12 @@ async function main() {
   const low13NonSubstantive = lowReviews13.length - substantiveWrittenCount;
 
   const signalAnatomy = [
-    { id: 'five_short', label: '5★ Short praise (≤5 words)', count: fiveStarShort, share_of_all: round2((fiveStarShort / reviews90d.length) * 100), bucket: 'noise' },
+    { id: 'five_short', label: '5★ Thin praise (≤5 words)', count: fiveStarShort, share_of_all: round2((fiveStarShort / reviews90d.length) * 100), bucket: 'thin' },
     { id: 'five_substantive', label: '5★ Written praise (>5 words)', count: fiveStarSubstantive, share_of_all: round2((fiveStarSubstantive / reviews90d.length) * 100), bucket: 'praise' },
-    { id: 'five_blank', label: '5★ Completely blank (0 words)', count: fiveStarBlank, share_of_all: round2((fiveStarBlank / reviews90d.length) * 100), bucket: 'noise' },
+    { id: 'five_blank', label: '5★ Blank (0 words)', count: fiveStarBlank, share_of_all: round2((fiveStarBlank / reviews90d.length) * 100), bucket: 'thin' },
     { id: 'four_star', label: '4★ Reviews', count: fourStarRevs.length, share_of_all: round2((fourStarRevs.length / reviews90d.length) * 100), bucket: 'neutral' },
-    { id: 'low13_written_complaint', label: '1–3★ Written complaints (signal)', count: substantiveWrittenCount, share_of_all: round2((substantiveWrittenCount / reviews90d.length) * 100), bucket: 'signal' },
-    { id: 'low13_blank_neutral', label: '1–3★ Blank or neutral text', count: low13NonSubstantive, share_of_all: round2((low13NonSubstantive / reviews90d.length) * 100), bucket: 'neutral' },
+    { id: 'low13_written_complaint', label: '1–3★ Substantive complaints (25 of 29 written)', count: substantiveWrittenCount, share_of_all: round2((substantiveWrittenCount / reviews90d.length) * 100), bucket: 'signal' },
+    { id: 'low13_blank_neutral', label: '1–3★ Blank (16) or too thin to tag (4)', count: low13NonSubstantive, share_of_all: round2((low13NonSubstantive / reviews90d.length) * 100), bucket: 'neutral' },
   ];
 
   const ratingBuckets = [
@@ -450,6 +450,8 @@ async function main() {
     { label: '≤4.5★', count: stores.filter((s) => s.google_rating != null && s.google_rating <= 4.5).length },
   ];
 
+  const scrapedWithReviewsCount = computedStores.filter((s) => s.apify_scraped && s.r90_count > 0).length;
+  const scrapedZeroReviewsCount = computedStores.filter((s) => s.apify_scraped && s.r90_count === 0).length;
   const below49Total = computedStores.filter((s) => s.rating != null && s.rating < 4.9).length;
   const below49Scraped = computedStores.filter((s) => s.rating != null && s.rating < 4.9 && s.apify_scraped).length;
   const low12Total = reviews90d.filter((r) => r.rating <= 2).length;
@@ -463,7 +465,7 @@ async function main() {
       pulled_at: new Date().toISOString(),
       cutoff_date: cutoffIso,
       window_days: 90,
-      framing: 'Marketing & Growth Review Signal Audit — Why 4.9★ Cannot See Your Problems',
+      framing: 'Marketing & Growth Review Signal Audit — You reply to 100% of low reviews, which is why the 4.9★ ceiling matters',
       omitted_artefacts: [
         'Weekly 1–2★ share trendline intentionally removed: newest-first per-store review caps caused a mechanical late-window volume ramp (49 -> 240 -> 386 -> 226 across the last 4 weeks), which would artificially depress complaint share.',
         'Overview complaint theme bar chart intentionally removed: only 24 of 1,553 reviews carry tagged complaints (top tag n=10), which is too small a base to rank against 46,274 lifetime reviews; raw n counts are kept only as qualitative verbatim filters.',
@@ -481,6 +483,8 @@ async function main() {
       states_count: new Set(computedStores.map((s) => s.state)).size,
       total_lifetime_reviews: computedStores.reduce((a, s) => a + s.review_count, 0),
       apify_scraped_stores: completedStoreSet.size,
+      apify_stores_with_90d_reviews: scrapedWithReviewsCount,
+      apify_stores_zero_90d_reviews: scrapedZeroReviewsCount,
       below_median_stores_total: below49Total,
       below_median_stores_scraped: below49Scraped,
       total_90d_reviews: reviews90d.length,
@@ -497,6 +501,8 @@ async function main() {
       r90_low13_count: lowReviews13.length,
       r90_written_low13_count: writtenLow13.length,
       r90_substantive_complaints: substantiveWrittenCount,
+      r90_thin_written_low13_count: writtenLow13.length - substantiveWrittenCount,
+      r90_blank_low13_count: lowReviews13.length - writtenLow13.length,
       r90_substantive_share_of_all: round2((substantiveWrittenCount / reviews90d.length) * 100),
       r90_tagged_complaints: totalTaggedReviews,
       five_star_count: fiveStarRevs.length,
@@ -504,11 +510,11 @@ async function main() {
       five_star_blank_count: fiveStarBlank,
       five_star_short_count: fiveStarShort,
       five_star_substantive_count: fiveStarSubstantive,
-      five_star_low_effort_count: fiveStarBlank + fiveStarShort,
-      five_star_low_effort_share: round2(((fiveStarBlank + fiveStarShort) / fiveStarRevs.length) * 100),
-      five_star_low_effort_share_of_all: round2(((fiveStarBlank + fiveStarShort) / reviews90d.length) * 100),
-      high_vol_stores_count: noiseLeaderboard.length,
-      high_vol_stores_ge75_noise: noiseLeaderboard.filter((x) => x.r90_five_noise_pct >= 75).length,
+      five_star_thin_count: fiveStarBlank + fiveStarShort,
+      five_star_thin_share: round2(((fiveStarBlank + fiveStarShort) / fiveStarRevs.length) * 100),
+      five_star_thin_share_of_all: round2(((fiveStarBlank + fiveStarShort) / reviews90d.length) * 100),
+      high_vol_stores_count: thin5Leaderboard.length,
+      high_vol_stores_ge75_thin: thin5Leaderboard.filter((x) => x.r90_five_thin_pct >= 75).length,
       owner_reply_low12_count: low12Replied,
       owner_reply_rate_low12_pct: low12Total ? round2((low12Replied / low12Total) * 100) : 0,
       owner_reply_low13_count: low13Replied,
@@ -521,10 +527,10 @@ async function main() {
     },
     signal_anatomy: signalAnatomy,
     rating_buckets: ratingBuckets,
-    noise_leaderboard: noiseLeaderboard,
+    thin5_leaderboard: thin5Leaderboard,
     qualitative_tags_small_n: qualitativeTagsSmallN,
     cities,
-    stores: computedStores.sort((a, b) => (b.r90_five_noise_pct ?? -1) - (a.r90_five_noise_pct ?? -1) || (b.r90_count - a.r90_count)),
+    stores: computedStores.sort((a, b) => (b.r90_five_thin_pct ?? -1) - (a.r90_five_thin_pct ?? -1) || (b.r90_count - a.r90_count)),
     evidence_feed: evidenceFeed,
   };
 
@@ -532,7 +538,8 @@ async function main() {
   fs.writeFileSync(path.join(SNAPSHOTS_DIR, `dashboard-${SNAPSHOT_DATE}.json`), JSON.stringify(dashboard, null, 2));
 
   console.log('Done! Clean JSON written with ZERO weekly_trend and ZERO small-n theme rankings.');
-  console.log(`  - Noise leaderboard: ${noiseLeaderboard.length} stores with >=15 5★ (${dashboard.kpis.high_vol_stores_ge75_noise} at >=75% low-effort)`);
+  console.log(`  - Stores: ${computedStores.length} active (${completedStoreSet.size} scraped: ${scrapedWithReviewsCount} with 90d rev, ${scrapedZeroReviewsCount} with 0 rev)`);
+  console.log(`  - Thin 5★ leaderboard: ${thin5Leaderboard.length} stores with >=15 5★ (${dashboard.kpis.high_vol_stores_ge75_thin} at >=75% thin 5★)`);
   console.log(`  - Ceiling compression: ${ceilingStores}/${nationalLifetimeRatings.length} (${dashboard.kpis.ceiling_48_50_pct}%) in 4.8★-5.0★`);
   console.log(`  - Owner reply rate: ${dashboard.kpis.owner_reply_rate_low13_pct}% on 1-3★ (${low13Replied}/${lowReviews13.length}), ${dashboard.kpis.owner_reply_rate_five_pct}% on 5★`);
 }

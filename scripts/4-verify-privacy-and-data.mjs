@@ -55,10 +55,10 @@ function main() {
   if (/\bNaN\b/.test(JSON.stringify(dash))) throw new Error(`NaN detected in dashboard-data.json`);
 
   console.log('PRIVACY, INTEGRITY & GUARDRAIL AUDIT PASSED:');
-  console.log(`  - Stores verified: ${dash.stores.length} active (${dash.meta.cities_count} cities, ${dash.meta.states_count} states)`);
+  console.log(`  - Stores verified: ${dash.stores.length} active (${dash.meta.apify_scraped_stores} scraped = ${dash.meta.apify_stores_with_90d_reviews} with 90d rev + ${dash.meta.apify_stores_zero_90d_reviews} with 0 rev)`);
   console.log(`  - 90d reviews verified: ${dash.meta.total_90d_reviews} (signal anatomy sums to exact ${anatomySum}, zero PII)`);
   console.log(`  - Guardrails verified: zero weekly_trend artefact, zero small-n theme rankings.`);
-  console.log(`  - Noise leaderboard: ${dash.noise_leaderboard.length} high-volume stores (${dash.kpis.high_vol_stores_ge75_noise} at >=75% low-effort 5★).`);
+  console.log(`  - Thin 5★ leaderboard: ${dash.thin5_leaderboard.length} high-volume stores (${dash.kpis.high_vol_stores_ge75_thin} at >=75% thin 5★).`);
 }
 
 main();
