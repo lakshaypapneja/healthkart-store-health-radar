@@ -389,17 +389,19 @@
       },
     });
 
-    // 3. Top 15 Cities Below-Median Chart
-    const top15 = DATA.cities.slice(0, 15);
+    // 3. Major Markets (5+ Stores) — Ranked by Store Count, showing ≤4.8★ share (half of that cut sits at exact 4.8★)
+    const majorCities = DATA.cities
+      .filter((c) => c.store_count >= 5)
+      .sort((a, b) => b.store_count - a.store_count || b.below_national_median_pct - a.below_national_median_pct);
     charts.cities = new Chart($('chart-cities'), {
       type: 'bar',
       data: {
-        labels: top15.map((c) => `${c.city} (n=${c.store_count})`),
+        labels: majorCities.map((c) => `${c.city} (n=${c.store_count})`),
         datasets: [
           {
-            label: '% of Stores Below 4.9★ Median',
-            data: top15.map((c) => c.below_national_median_pct),
-            backgroundColor: top15.map((c) =>
+            label: '% of Stores at 4.8★ or Below',
+            data: majorCities.map((c) => c.below_national_median_pct),
+            backgroundColor: majorCities.map((c) =>
               c.below_national_median_pct >= 60 ? '#dc2626' : c.below_national_median_pct >= 40 ? '#f59e0b' : '#00a7aa'
             ),
             borderRadius: 5,
@@ -410,17 +412,23 @@
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { right: 74 } },
+        layout: { padding: { right: 90 } },
         plugins: {
           legend: { display: false },
           barValueLabels: {
-            formatter: (i) => `${top15[i].below_national_median_count}/${top15[i].store_count} (${Math.round(top15[i].below_national_median_pct)}%)`,
+            formatter: (i) => {
+              const c = majorCities[i];
+              const ratedCount = DATA.stores.filter((s) => s.city === c.city && s.rating != null).length;
+              return `${c.below_national_median_count}/${ratedCount} (${Math.round(c.below_national_median_pct)}%)`;
+            },
           },
           tooltip: {
             callbacks: {
               label: (ctx) => {
-                const c = top15[ctx.dataIndex];
-                return `${c.below_national_median_count}/${c.store_count} stores <4.9★ (${c.below_national_median_pct}%) · City median: ${c.lifetime_median}★`;
+                const c = majorCities[ctx.dataIndex];
+                const ratedCount = DATA.stores.filter((s) => s.city === c.city && s.rating != null).length;
+                const at48 = DATA.stores.filter((s) => s.city === c.city && s.rating === 4.8).length;
+                return `${c.below_national_median_count}/${ratedCount} rated stores ≤4.8★ (${c.below_national_median_pct}%, incl. ${at48} at exact 4.8★) · Median: ${c.lifetime_median}★`;
               },
             },
           },
@@ -502,6 +510,7 @@
       if (scope === 'has_90d' && !(s.apify_scraped && s.r90_count > 0)) return false;
       if (scope === 'high_thin' && !(s.r90_five_count >= 15 && (s.r90_five_thin_pct ?? 0) >= 75)) return false;
       if (scope === 'below_median' && !s.below_national_median) return false;
+      if (scope === 'le_47' && !(s.rating != null && s.rating <= 4.7)) return false;
       if (scope === 'has_written' && !(s.quotes_13 && s.quotes_13.length > 0)) return false;
       if (scope === 'apify_scraped' && !s.apify_scraped) return false;
 
@@ -658,6 +667,7 @@
     const tbody = $('cities-tbody');
     tbody.innerHTML = list
       .map((c) => {
+        const ratedCount = DATA.stores.filter((s) => s.city === c.city && s.rating != null).length || c.store_count;
         const medClass = c.lifetime_median < 4.8 ? 'delta-neg' : c.lifetime_median < 4.9 ? 'text-warn' : 'delta-pos';
         return `
           <tr class="clickable-row" data-city="${esc(c.city)}">
@@ -665,8 +675,8 @@
             <td>${esc(c.state)}</td>
             <td class="num mono">${c.store_count}</td>
             <td class="num mono"><span class="${medClass}">${c.lifetime_median != null ? c.lifetime_median.toFixed(2).replace(/\.00$/, '.0') + '★' : '—'}</span></td>
-            <td class="num mono">${c.below_national_median_count}/${c.store_count} (${c.below_national_median_pct}%)</td>
-            <td class="num mono">${c.ceiling_48_50_count}/${c.store_count} (${c.ceiling_48_50_pct}%)</td>
+            <td class="num mono">${c.below_national_median_count}/${ratedCount} (${c.below_national_median_pct}%)</td>
+            <td class="num mono">${c.ceiling_48_50_count}/${ratedCount} (${c.ceiling_48_50_pct}%)</td>
             <td class="num mono">${fmtNum(c.r90_reviews)}</td>
             <td class="num mono">${c.r90_five_thin_pct != null ? `${c.r90_five_thin_pct}%` : '—'}</td>
             <td class="num mono">${c.r90_low12_count > 0 ? `<span class="delta-neg">${c.r90_low12_count}</span>` : '0'}</td>
@@ -746,8 +756,8 @@
     const { meta, kpis } = DATA;
     $('method-sampled-list').innerHTML = `
       <li><strong>Active India Store Catalog:</strong> <strong>${fmtNum(meta.total_active_stores)}</strong> operational stores across <strong>${meta.cities_count} cities</strong> and <strong>${meta.states_count} states</strong> (${fmtNum(meta.rated_stores)} rated, ${fmtNum(meta.total_lifetime_reviews)} lifetime Google reviews).</li>
-      <li><strong>90-Day Coverage Split:</strong> <strong>${meta.apify_scraped_stores}</strong> stores scraped newest-first via Apify = <strong>${meta.apify_stores_with_90d_reviews}</strong> stores with reviews in the 90-day window + <strong>${meta.apify_stores_zero_90d_reviews}</strong> stores with 0 reviews in 90 days; <strong>${meta.total_active_stores - meta.apify_scraped_stores}</strong> unscraped stores all sit at 4.9★–5.0★.</li>
-      <li><strong>Exact 1,553-Review Anatomy:</strong> <strong>${kpis.five_star_short_count}</strong> thin 5★ (≤5 words) + <strong>${kpis.five_star_substantive_count}</strong> written 5★ (&gt;5 words) + <strong>${kpis.five_star_blank_count}</strong> blank 5★ = <strong>${fmtNum(kpis.five_star_count)}</strong> 5★, plus <strong>${meta.total_90d_reviews - kpis.five_star_count - kpis.r90_low13_count}</strong> 4★, <strong>${kpis.r90_substantive_complaints}</strong> substantive written complaints (of <strong>${kpis.r90_written_low13_count}</strong> written 1–3★), and <strong>${kpis.r90_low13_count - kpis.r90_substantive_complaints}</strong> blank (<strong>${kpis.r90_blank_low13_count}</strong>) or too-thin-to-tag (<strong>${kpis.r90_thin_written_low13_count}</strong>) 1–3★ reviews = <strong>${fmtNum(meta.total_90d_reviews)}</strong>.</li>
+      <li><strong>90-Day Coverage Split (Conservative Bottom-Weighted Sample):</strong> <strong>${meta.apify_scraped_stores}</strong> stores scraped newest-first via Apify (prioritizing lowest-rated stores first) = <strong>${meta.apify_stores_with_90d_reviews}</strong> stores with reviews in the 90-day window + <strong>${meta.apify_stores_zero_90d_reviews}</strong> stores with 0 reviews in 90 days; all <strong>${meta.total_active_stores - meta.apify_scraped_stores}</strong> unscraped stores sit at 4.9★–5.0★, making the 66.1% thin-5★ share and ceiling finding conservative.</li>
+      <li><strong>Exact 1,553-Review Anatomy:</strong> <strong>${kpis.five_star_short_count}</strong> thin 5★ (≤5 words) + <strong>${kpis.five_star_substantive_count}</strong> written 5★ (&gt;5 words) + <strong>${kpis.five_star_blank_count}</strong> blank 5★ = <strong>${fmtNum(kpis.five_star_count)}</strong> 5★, plus <strong>${meta.total_90d_reviews - kpis.five_star_count - kpis.r90_low13_count}</strong> 4★, <strong>${kpis.r90_substantive_complaints}</strong> substantive written complaints (of <strong>${kpis.r90_written_low13_count}</strong> written 1–3★; <strong>${kpis.r90_tagged_complaints}</strong> tagged), and <strong>${kpis.r90_low13_count - kpis.r90_substantive_complaints}</strong> blank (<strong>${kpis.r90_blank_low13_count}</strong>) or too-thin-to-tag (<strong>${kpis.r90_thin_written_low13_count}</strong>) 1–3★ reviews = <strong>${fmtNum(meta.total_90d_reviews)}</strong>.</li>
       <li><strong>Owner Reply Strength:</strong> <strong>${kpis.owner_reply_rate_low13_pct}%</strong> on 1–3★ (${kpis.owner_reply_low13_count}/${kpis.r90_low13_count}), <strong>${kpis.owner_reply_rate_low12_pct}%</strong> on 1–2★ (${kpis.owner_reply_low12_count}/${kpis.r90_low12_count}), and <strong>${kpis.owner_reply_rate_five_pct}%</strong> on 5★.</li>
     `;
 

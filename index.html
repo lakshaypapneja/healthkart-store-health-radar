@@ -133,7 +133,7 @@
     </section>
 
     <div class="sample-notice" role="note" id="census-banner">
-      <strong>Why 1.6% isn’t noise — and exact scope:</strong> With <strong>79.2% of stores pinned between 4.8★ and 5.0★</strong>, the star rating cannot discriminate, so <strong>25 substantive complaints (of 29 written 1–3★ reviews) across 143 stores</strong> are the only diagnostic in the data. Lifetime ratings cover all 227 active stores (<code>stores.healthkart.com</code> + live Google Places API). Apify newest-first 90-day scraping covered <strong>151 stores</strong> (<strong>143</strong> with reviews inside <code>2026-09-19</code>–<code>2026-12-18</code>, <strong>8</strong> with 0 reviews in 90 days; 100% of the 93 stores below 4.9★ included). Zero synthetic data, zero reviewer PII, and both the weekly cap ramp and small-<code>n</code> theme bar chart are excluded from UI and JSON.
+      <strong>Why 1.6% isn’t noise — and why the 143-store sample is conservative:</strong> With <strong>79.2% of stores pinned between 4.8★ and 5.0★</strong>, the star rating cannot discriminate, so <strong>25 substantive complaints (of 29 written 1–3★ reviews) across 143 stores</strong> are the only diagnostic in the data. Lifetime ratings cover all 227 active stores (<code>stores.healthkart.com</code> + live Google Places API). Apify newest-first 90-day scraping prioritized lowest-rated stores first — covering <strong>151 stores</strong> (<strong>143</strong> with reviews inside <code>2026-09-19</code>–<code>2026-12-18</code>, <strong>8</strong> with 0 reviews in 90 days), including <strong>100% of all 93 stores at 4.8★ or below</strong> (46 of which sit at exact 4.8★, one-tenth under the median). Because the <strong>143 stores are bottom-weighted</strong> and all <strong>76 unscraped stores sit at 4.9★–5.0★</strong>, the 66.1% thin-5★ share and ceiling finding are conservative rather than overstated. Zero synthetic data, zero reviewer PII, and both the weekly cap ramp and small-<code>n</code> theme bar chart are excluded from UI and JSON.
     </div>
 
     <!-- TAB 1: RATING SIGNAL AUDIT & 227 STORES (90-DAY DATA FOR 143) -->
@@ -190,7 +190,8 @@
             <option value="">All 227 Active Stores (90d data for 143)</option>
             <option value="has_90d">Stores with 90-Day Reviews Only (n=143)</option>
             <option value="high_thin">High Thin-5★ Stores (≥15 5★ &amp; ≥75% Thin)</option>
-            <option value="below_median">Below 4.9★ National Median (n=93)</option>
+            <option value="below_median">4.8★ or Below (n=93; 46 sit at exact 4.8★)</option>
+            <option value="le_47">4.7★ or Below Only (n=47 — off the ceiling)</option>
             <option value="has_written">Has Substantive Written 1–3★ (25 of 29)</option>
             <option value="apify_scraped">All Apify Scraped (n=151, incl. 8 with 0 rev)</option>
           </select>
@@ -272,10 +273,10 @@
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Top 15 Cities — % of Stores Below 4.9★ National Median</h2>
-              <p class="card-sub">Full-census view (n = 226 rated stores) · Exact <code>below / total</code> printed on every bar</p>
+              <h2>Major Markets (5+ Stores) — Share at 4.8★ or Below, Ranked by Store Count</h2>
+              <p class="card-sub">9 cities with ≥5 stores (106 of 227 outlets; small 2–4 store cities excluded) · Note: 46 of 93 stores in the ≤4.8★ cut sit at exact 4.8★ (one decimal off the 4.9★ median)</p>
             </div>
-            <span class="chip">Metro vs. Tier-2</span>
+            <span class="chip">5+ Store Floor · Ranked by n</span>
           </div>
           <div class="chart-wrap chart-wrap-tall">
             <canvas id="chart-cities"></canvas>
@@ -319,7 +320,7 @@
                 <th>State</th>
                 <th class="num">Stores (n)</th>
                 <th class="num">Lifetime Median</th>
-                <th class="num">&lt; 4.9★ Share</th>
+                <th class="num">≤ 4.8★ Share</th>
                 <th class="num">In 4.8–5.0★ Ceiling</th>
                 <th class="num">90d Rev</th>
                 <th class="num">Thin 5★ %</th>
@@ -376,8 +377,8 @@
           <h2>Methodological Guardrails (What We Intentionally Removed)</h2>
           <ul class="method-list">
             <li><strong>Weekly 1–2★ share line removed from UI &amp; JSON:</strong> Newest-first per-store caps caused scraped volume to ramp mechanically across the last four weeks (<code>49 → 240 → 386 → 226</code>), artificially depressing late-window 1–2★ share. Because that slope reflects scrape depth rather than store improvement, <code>weekly_trend</code> was deleted completely from both the chart and <code>dashboard-data.json</code>.</li>
-            <li><strong>Small-<code>n</code> complaint theme chart removed from UI &amp; JSON:</strong> Only 24 of 29 written 1–3★ reviews (25 substantive) carry tagged complaints (top tag <code>n=10</code>). Presenting a bar chart or percentage ranking on <code>n=10</code> to a company with 46,274 lifetime reviews would be dismissed immediately. Tags appear solely as raw-<code>n</code> qualitative filters on the verbatim log.</li>
-            <li><strong>Exact 227 / 151 / 143 store scope:</strong> Lifetime ratings cover all 227 active stores. Scraping lowest-rated stores first via Apify reached <strong>151 stores</strong> (<strong>143</strong> had reviews inside the 90-day window; <strong>8</strong> had 0 reviews in 90 days; <strong>100%</strong> of the 93 stores below 4.9★ covered) before the account’s $5.00 credit ceiling. The 76 unscraped stores all sit at 4.9★–5.0★.</li>
+            <li><strong>Small-<code>n</code> complaint theme chart removed from UI &amp; JSON:</strong> Only 23 of 29 written 1–3★ reviews (25 substantive) carry tagged complaints (top tag <code>n=10</code>). Presenting a bar chart or percentage ranking on <code>n=10</code> to a company with 46,274 lifetime reviews would be dismissed immediately. Tags appear solely as raw-<code>n</code> qualitative filters on the verbatim log.</li>
+            <li><strong>Exact 227 / 151 / 143 store scope (conservative bottom-weighted sample):</strong> Lifetime ratings cover all 227 active stores. Prioritizing lowest-rated outlets first, the Apify 90-day pull covered <strong>151 stores</strong> (<strong>143</strong> with reviews inside the 90-day window; <strong>8</strong> with 0 reviews in 90 days), including <strong>100% of all 93 stores rated 4.8★ or below</strong> (46 at exact 4.8★ and 47 at ≤4.7★). Because the 143 active-review stores are bottom-weighted and all <strong>76 unscraped stores sit at 4.9★–5.0★</strong>, the ceiling compression and 66.1% thin-5★ finding are conservative rather than overstated.</li>
           </ul>
         </article>
 

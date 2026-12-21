@@ -468,7 +468,7 @@ async function main() {
       framing: 'Marketing & Growth Review Signal Audit — You reply to 100% of low reviews, which is why the 4.9★ ceiling matters',
       omitted_artefacts: [
         'Weekly 1–2★ share trendline intentionally removed: newest-first per-store review caps caused a mechanical late-window volume ramp (49 -> 240 -> 386 -> 226 across the last 4 weeks), which would artificially depress complaint share.',
-        'Overview complaint theme bar chart intentionally removed: only 24 of 1,553 reviews carry tagged complaints (top tag n=10), which is too small a base to rank against 46,274 lifetime reviews; raw n counts are kept only as qualitative verbatim filters.',
+        `Overview complaint theme bar chart intentionally removed: only ${totalTaggedReviews} of ${writtenLow13.length} written 1–3★ reviews (out of ${reviews90d.length.toLocaleString('en-US')} total) carry tagged complaints (top tag n=${qualitativeTagsSmallN[0]?.n ?? 0}), which is too small a base to rank against 46,274 lifetime reviews; raw n counts are kept only as qualitative verbatim filters.`,
       ],
       sources: [
         'stores.healthkart.com sitemap (100% official India locator — 227 active stores)',
